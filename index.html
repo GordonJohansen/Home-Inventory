@@ -172,7 +172,8 @@ body.reporting #report{display:block}
 <input type="file" id="pickTome" accept=".json,application/json" class="hidden">
 <input type="file" id="pickCSV" accept=".csv,text/csv" class="hidden">
 <input type="file" id="pickVideo" accept="video/*" capture="environment" class="hidden">
-<input type="file" id="pickVideoFile" accept="video/*" class="hidden">
+<input type="file" id="pickBatch" accept=".zip,application/zip" class="hidden">
+<input type="file" id="pickPull" accept=".json,application/json" class="hidden">
 
 <dialog id="dlg"><div class="dlg-h"><h3 id="dlgTitle"></h3><button class="btn sm ghost" data-close>Close</button></div><div class="dlg-b" id="dlgBody"></div><div class="dlg-f" id="dlgFoot"></div></dialog>
 <dialog id="dlg2"><div class="dlg-h"><h3 id="dlg2Title"></h3><button class="btn sm ghost" data-close2>Close</button></div><div class="dlg-b" id="dlg2Body"></div><div class="dlg-f" id="dlg2Foot"></div></dialog>
@@ -190,7 +191,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
    .zip backup that carries the data, every photo and this app.
    ═══════════════════════════════════════════════════════════════ */
 const APP_NAME = 'Home Inventory';
-const APP_VERSION = 'v1.2';
+const APP_VERSION = 'v1.3';
 const APP_DATE = '2026-12-19';
 const APP_WEB = 'https://gordonjohansen.github.io/Home-Inventory/';
 // Captured before anything renders, so a backup carries a clean copy of the app.
@@ -428,7 +429,7 @@ function viewHome(){
   const cats = Object.entries(T.byCat).sort((a, b) => b[1].v - a[1].v);
   const tbl = (rows, label) => rows.length ? `<table class="t"><tr><th>${label}</th><th class="num">Items</th><th class="num">Value</th></tr>${rows.map(([k, o]) => `<tr><td><a href="#" data-filter="${label === 'Room' ? 'room' : 'cat'}" data-val="${esc(k)}">${esc(k)}</a></td><td class="num">${o.n}</td><td class="num">${money(o.v)}</td></tr>`).join('')}</table>` : '<p class="muted">Nothing yet.</p>';
   const tome = S.tome;
-  return `${syncBanner()}${backupBanner()}
+  return `${syncBanner()}${batchBanner()}${backupBanner()}
   <div class="card"><h2>Your household at a glance</h2>
     <div class="stats">
       <div class="stat"><b>${money(T.value + T.tome)}</b><span>Total recorded value${T.tome ? ' (incl. collections)' : ''}</span></div>
@@ -1235,6 +1236,8 @@ async function syncNow(){
   if (sync.busy) { sync.again = true; return; }
   sync.busy = true; sync.state = 'syncing'; sync.progress = ''; renderSyncPill();
   try {
+    // 0. Phone batches waiting in the folder are merged in first.
+    if (B === FolderBackend) await folderImportBatches();
     // 1. Files made on this device go up first, so the list never points at a missing file.
     const up = new Set(S.uploaded || []); const todo = [...fileMeta.values()].filter(m => m.has && !up.has(m.id));
     let n = 0;
@@ -1348,30 +1351,131 @@ function readSetupLink(){
 }
 function fillSetupQR(){ const el = $('#setupQR'); if (el && gCfg().clientId) el.innerHTML = qrSVG(setupLink()); }
 
+/* ═══ PHONE BATCHES (no Microsoft sign-in needed) ═══
+   The phone packs what is new since its last send (items, boxes, settings,
+   deletions, and the photos and videos taken on it) into one .zip and hands
+   it to the phone's share sheet: choose OneDrive and the Home Inventory
+   folder. A computer connected to that folder merges any such .zip it finds
+   on its next sync, then moves it into "imported".                        */
+const BATCH_RX = /^Home-Inventory-phone.*\.zip$/i;
+function batchPending(){
+  const since = S.lastSent || ''; const sent = new Set(S.sent || []);
+  return { since,
+    items: items.filter(i => stamp(i) > since),
+    files: [...fileMeta.values()].filter(m => m.has && !sent.has(m.id)),
+    boxes: boxes().filter(b => stamp(b) > since),
+    tomb: Object.fromEntries(Object.entries(S.tomb || {}).filter(([, v]) => v > since)),
+    keys: SYNCED.filter(k => ((S.setAt || {})[k] || '') > since) };
+}
+function batchCount(){ const p = batchPending(); return p.items.length + p.files.length + p.boxes.length + Object.keys(p.tomb).length + p.keys.length; }
+async function sendBatch(){
+  const p = batchPending(); const started = nowISO();
+  if (!batchCount()) { toast('Nothing new to send'); return; }
+  toast('Packing…', 8000);
+  const settings = {}; for (const k of p.keys) settings[k] = S[k];
+  const data = { app:'home-inventory', format:2, kind:'batch', version:APP_VERSION, saved:started, items:p.items, boxes:p.boxes, tomb:p.tomb, setAt:{ ...(S.setAt || {}) }, settings,
+    files: p.files.map(m => { const o = { ...m, path:filePath(m) }; delete o.has; delete o.hasThumb; return o; }) };
+  const entries = [{ name:'inventory.json', data:JSON.stringify(data) }];
+  for (const m of p.files) { const f = await dbGet('files', m.id); if (f && f.blob) entries.push({ name:filePath(m), data:f.blob }); }
+  const zip = await makeZip(entries);
+  const d = new Date(); const name = `Home-Inventory-phone-${today()}-${String(d.getHours()).padStart(2, '0')}${String(d.getMinutes()).padStart(2, '0')}.zip`;
+  const file = new File([zip], name, { type:'application/zip' });
+  let shared = false;
+  if (navigator.canShare && navigator.canShare({ files:[file] })) {
+    try { await navigator.share({ files:[file], title:'Home Inventory', text:'Save this in OneDrive, in the Home Inventory folder.' }); shared = true; }
+    catch (e) { if (e.name === 'AbortError') { toast('Not sent'); return; } }
+  }
+  if (!shared) download(name, zip);
+  S.lastSent = started; S.sent = [...new Set([...(S.sent || []), ...p.files.map(m => m.id)])];
+  await dbPut('settings', { k:'lastSent', v:S.lastSent }); await dbPut('settings', { k:'sent', v:S.sent });
+  toast(shared ? `Sent ${p.items.length} items and ${p.files.length} files (${mb(zip.size)})` : `Saved ${name}: put it in OneDrive's Home Inventory folder`, 5000);
+  render();
+}
+async function importBatch(blob){ // merge a phone batch (or any Home Inventory zip) into this device
+  const files = await readZip(blob);
+  const raw = files.get('inventory.json'); if (!raw) throw new Error('No inventory.json inside');
+  const j = JSON.parse(new TextDecoder().decode(raw)); if (j.app !== 'home-inventory') throw new Error('Not a Home Inventory file');
+  const tomb = S.tomb || {};
+  for (const m of j.files || []) {
+    if (tomb[m.id]) continue;
+    const have = await dbGet('files', m.id); if (have && have.blob) continue;
+    const data = files.get(m.path || filePath(m)); if (!data) continue;
+    const b = new Blob([data], { type:m.type }); let thumb = null;
+    if (m.type.startsWith('image/')) { try { thumb = await shrink(b, 360, .72); } catch (_) {} }
+    const rec = { id:m.id, itemId:m.itemId || '', room:m.room || '', kind:m.kind, name:m.name, type:m.type, size:m.size || b.size, created:m.created || nowISO(), blob:b, thumb };
+    await dbPut('files', rec); fileMeta.set(m.id, metaOf(rec));
+  }
+  await applyMerged(mergeSnap(snapshotObj(), j));
+  return (j.items || []).length;
+}
+async function importBatchFile(file){
+  try { const n = await importBatch(file); toast(`Merged ${n} items from ${file.name}`, 4000); touch(); render(); }
+  catch (e) { alert('Could not read that file: ' + e.message); }
+}
+async function pullFromComputers(file){ // phone: read the shared inventory.json (from the OneDrive app) to see items and boxes
+  try {
+    const j = JSON.parse(await file.text()); if (j.app !== 'home-inventory') throw new Error('Not a Home Inventory file');
+    const before = items.length; await applyMerged(mergeSnap(snapshotObj(), j));
+    S.lastPull = nowISO(); await dbPut('settings', { k:'lastPull', v:S.lastPull });
+    toast(`Updated: ${items.length} items (${items.length - before >= 0 ? '+' : ''}${items.length - before}). Photos stay on the computers.`, 4500); render();
+  } catch (e) { alert('Could not read that file: ' + e.message + '\n\nPick inventory.json from OneDrive › _Cabinets › _Claude › Home Inventory.'); }
+}
+async function folderImportBatches(){ // computer: merge phone batches found in the folder
+  if (backendKind() !== 'folder' || !folderH) return 0;
+  const dirs = [folderH]; try { dirs.push(await folderH.getDirectoryHandle('incoming')); } catch (_) {}
+  let n = 0;
+  for (const dir of dirs) {
+    const found = []; for await (const [name, h] of dir.entries()) if (h.kind === 'file' && BATCH_RX.test(name)) found.push([name, h]);
+    for (const [name, h] of found) {
+      sync.progress = 'merging ' + name; renderSyncPill();
+      const f = await h.getFile();
+      try { await importBatch(f); n++; } catch (e) { console.warn('batch', name, e); continue; }
+      const done = await folderH.getDirectoryHandle('imported', { create:true });
+      await writeTo(done, name, f); await dir.removeEntry(name);
+    }
+  }
+  if (n) toast(`Merged ${n} batch${n > 1 ? 'es' : ''} from the phone`, 4000);
+  return n;
+}
+function batchBanner(){
+  if (backendKind()) return '';
+  const n = batchCount(); if (!n || !items.length) return '';
+  return `<div class="banner"><div class="grow"><b>${n} new or changed thing${n > 1 ? 's' : ''} on this device</b> not yet sent to your computers.</div><button class="btn gold" data-act="batch-send">Send to computers</button></div>`;
+}
+
 /* ═══ SETUP VIEW ═══ */
 function syncCard(){
-  const k = backendKind(), c = gCfg();
-  const status = !k ? 'Not syncing: everything stays on this device until you make a backup.'
+  const k = backendKind(), c = gCfg(), n = batchCount();
+  const status = !k ? 'This device is not connected to the folder.'
     : `${k === 'folder' ? esc(FolderBackend.label()) : 'OneDrive sign-in'} · ${sync.state === 'ok' ? 'last synced ' + esc(fmtWhen(sync.at)) : esc(sync.msg || sync.state)}`;
   return `<div class="card"><h2>Sync between your computers and phone</h2>
-    <p>All devices share one OneDrive folder, for example <i>OneDrive\\_Cabinets\\_Claude\\Home Inventory</i>, holding <i>inventory.json</i> and a <i>files</i> folder. Changes are combined item by item, so a photo taken on the phone and an edit on the computer both survive. If the same item is changed on two devices at once, the later change to that item wins.</p>
+    <p>Everything meets in one OneDrive folder, for example <i>OneDrive\\_Cabinets\\_Claude\\Home Inventory</i>. Changes are combined item by item, so a photo taken on the phone and an edit on the computer both survive.</p>
     <p class="small"><span class="pill">${status}</span> ${k ? '<button class="btn ghost sm" data-act="sync-now">Sync now</button> <button class="btn ghost sm" data-act="sync-off">Stop syncing on this device</button>' : ''}</p>
     <div class="fgrid">
       <div class="card cream"><h3>On a computer (Edge)</h3>
-        <p class="small">Pick the Home Inventory folder inside your OneDrive folder on this computer.</p>
+        <p class="small">Connect the Home Inventory folder inside OneDrive. The computer then saves there automatically, and merges any batches the phone has sent.</p>
         ${canFolder() ? `<button class="btn" data-act="folder-connect">${k === 'folder' ? 'Choose a different folder…' : 'Connect the OneDrive folder…'}</button>${sync.state === 'needs-permission' ? ' <button class="btn gold" data-act="folder-reconnect">Reconnect</button>' : ''}`
-          : '<p class="small muted">Not available in this browser. Use the sign-in on the right.</p>'}</div>
-      <div class="card cream"><h3>On the phone (Microsoft sign-in)</h3>
-        <p class="small">Uses the same Microsoft app registration as your planner. Once, in the Azure portal, open that registration → <b>Authentication</b> → <b>Single-page application</b> and add this redirect address: <code>${esc(APP_WEB)}</code></p>
-        <label class="f">Sign-in ID (Application / client ID)</label><input data-g="clientId" value="${esc(c.clientId)}" placeholder="the same ID your planner uses">
-        <label class="f" style="margin-top:.4rem">Folder in OneDrive</label><input data-g="path" value="${esc(c.path)}">
-        <label class="f" style="margin-top:.4rem">Tenant</label><input data-g="tenant" value="${esc(c.tenant || 'common')}">
-        <div class="row" style="margin-top:.6rem">${graphPossible() ? `<button class="btn" data-act="g-use">${k === 'onedrive' ? 'Sign in again' : 'Use OneDrive sign-in on this device'}</button>` : `<span class="small muted">Signing in works from the web address, ${esc(APP_WEB)}</span>`}
-          ${k === 'onedrive' ? '<button class="btn ghost sm" data-act="g-signout">Sign out</button>' : ''}</div>
-        ${k === 'onedrive' ? `<label class="row small" style="margin-top:.5rem"><input type="checkbox" id="fullCopies" ${S.fullCopies ? 'checked' : ''} style="width:auto"> Keep full-size photos on this device (otherwise thumbnails, and the full photo when you open it)</label>` : ''}
-        ${c.clientId ? `<details style="margin-top:.6rem"><summary class="small">Set-up code for the phone</summary><p class="small">On the computer, open this. On the phone, point the camera at the code: the app opens with the sign-in ID and folder filled in.</p><div id="setupQR" style="width:200px"></div></details>` : ''}
+          : '<p class="small muted">Not available in this browser.</p>'}
+        <p class="small" style="margin-top:.6rem">Not connected? <a href="#" data-act="batch-import">Merge a phone batch file by hand…</a></p></div>
+      <div class="card cream"><h3>On the phone</h3>
+        <p class="small"><b>Sending:</b> tap <b>Send to computers</b>. In the share menu choose <b>OneDrive</b> (Android) or <b>Save to Files → OneDrive</b> (iPhone), open the <i>Home Inventory</i> folder and save. The computer merges it the next time Home Inventory is open there.</p>
+        <button class="btn gold" data-act="batch-send">Send to computers${n ? ` (${n})` : ''}</button>
+        <span class="small muted">${S.lastSent ? 'Last sent ' + esc(fmtWhen(S.lastSent)) : 'Nothing sent yet'}</span>
+        <p class="small" style="margin-top:.6rem"><b>Receiving:</b> to see the computers' items and boxes here (without their photos), tap below and pick <i>inventory.json</i> from the Home Inventory folder in OneDrive.</p>
+        <button class="btn ghost" data-act="pull">Get updates from computers…</button>
+        <span class="small muted">${S.lastPull ? 'Last updated ' + esc(fmtWhen(S.lastPull)) : ''}</span>
       </div>
-    </div></div>`;
+    </div>
+    <details style="margin-top:.6rem"><summary class="small muted">Advanced: automatic phone sync with a Microsoft sign-in (needs your own Azure app registration)</summary>
+      <p class="small">In the Azure portal, an app registration with this Single-page application redirect address: <code>${esc(APP_WEB)}</code></p>
+      <div class="fgrid"><div><label class="f">Sign-in ID (Application / client ID)</label><input data-g="clientId" value="${esc(c.clientId)}"></div>
+        <div><label class="f">Folder in OneDrive</label><input data-g="path" value="${esc(c.path)}"></div>
+        <div><label class="f">Tenant</label><input data-g="tenant" value="${esc(c.tenant || 'common')}"></div></div>
+      <div class="row" style="margin-top:.6rem">${graphPossible() ? `<button class="btn" data-act="g-use">${k === 'onedrive' ? 'Sign in again' : 'Use OneDrive sign-in on this device'}</button>` : ''}
+        ${k === 'onedrive' ? '<button class="btn ghost sm" data-act="g-signout">Sign out</button>' : ''}</div>
+      ${k === 'onedrive' ? `<label class="row small" style="margin-top:.5rem"><input type="checkbox" id="fullCopies" ${S.fullCopies ? 'checked' : ''} style="width:auto"> Keep full-size photos on this device</label>` : ''}
+      ${c.clientId ? `<p class="small">Set-up code for the phone:</p><div id="setupQR" style="width:200px"></div>` : ''}
+    </details></div>`;
 }
 function coverageEditor(){
   const C = S.coverage || { contents:'', subs:[] }; const cats = [...S.categories, TOME_CAT];
@@ -1480,6 +1584,9 @@ document.addEventListener('click', async ev => {
     case 'sync-off': if (confirm('Stop syncing on this device? Nothing is deleted here or in OneDrive.')) syncOff(); break;
     case 'folder-connect': folderConnect(); break;
     case 'folder-reconnect': folderReconnect(); break;
+    case 'batch-send': sendBatch(); break;
+    case 'batch-import': $('#pickBatch').value = ''; $('#pickBatch').click(); break;
+    case 'pull': $('#pickPull').value = ''; $('#pickPull').click(); break;
     case 'g-use': if (!gCfg().clientId) { toast('Enter the sign-in ID first'); break; } graphUse(); break;
     case 'g-signin': graphSignIn(false); break;
     case 'g-signout': graphSignOut(); sync.state = 'needs-signin'; render(); break;
@@ -1518,6 +1625,8 @@ document.addEventListener('change', async ev => {
   else if (t.id === 'pickRestore' && t.files[0]) restoreBackup(t.files[0]);
   else if (t.id === 'pickTome' && t.files[0]) importTome(t.files[0]);
   else if (t.id === 'pickCSV' && t.files[0]) importCSV(t.files[0]);
+  else if (t.id === 'pickBatch' && t.files[0]) importBatchFile(t.files[0]);
+  else if (t.id === 'pickPull' && t.files[0]) pullFromComputers(t.files[0]);
 });
 $('#dlg').addEventListener('cancel', ev => { ev.preventDefault(); cancelEditor(); });
 $('#dlg2').addEventListener('cancel', ev => { ev.preventDefault(); dlg2Close(); });
