@@ -89,6 +89,20 @@ dialog::backdrop{background:rgba(29,63,120,.45)}
 footer.ver{text-align:center;color:var(--muted);font-size:.8rem;padding:1.5rem 1rem 5rem}
 .toast{position:fixed;left:50%;bottom:5rem;transform:translateX(-50%);background:var(--ink);color:#fff;padding:.55rem 1rem;border-radius:20px;z-index:50;font-size:.9rem;opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.on{opacity:1}
+.rooms{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:.8rem}
+.chip{display:inline-flex;align-items:center;gap:.3rem;background:var(--cream);border:1px solid #e6dcc0;border-radius:20px;padding:.2rem .65rem;font-size:.85rem;cursor:pointer;margin:.15rem .2rem .15rem 0;color:var(--ink)}
+.chip:hover{border-color:var(--gold)}
+.bar{height:10px;background:var(--sky-light);border-radius:6px;overflow:hidden;margin-top:.25rem}
+.bar i{display:block;height:100%;background:var(--navy)}
+.bar.over i{background:var(--red)} .bar.near i{background:var(--gold)}
+.pill.bad{background:#f3d6d6;color:var(--red)} .pill.ok{background:#dcefdc;color:#2e6b2e}
+.syncpill{font-size:.75rem;color:#fff;opacity:.85;border:1px solid rgba(255,255,255,.35);border-radius:20px;padding:.15rem .55rem;cursor:pointer;background:transparent;font-family:inherit}
+#reader{width:100%;max-width:420px;margin:0 auto}
+video.vid{width:100%;max-height:70vh;background:#000;border-radius:var(--radius-sm)}
+.labels{display:grid;grid-template-columns:1fr 1fr;gap:.15in .2in}
+.label{border:1px dashed #b8c4d6;border-radius:6px;height:1.9in;padding:.12in;display:flex;gap:.12in;align-items:center;page-break-inside:avoid}
+.label svg{width:1.6in;height:1.6in;flex:none}
+.label b{font-family:var(--serif);font-size:1.05rem;color:var(--navy);display:block}
 /* Report */
 #report{display:none}
 body.reporting header.top, body.reporting main, body.reporting .fab, body.reporting footer.ver, body.reporting .toast{display:none}
@@ -131,8 +145,10 @@ body.reporting #report{display:block}
 <header class="top"><div class="top-in">
   <div class="brand">Home Inventory <small id="verTop"></small></div>
   <div class="links" id="appLinks"></div>
+  <button class="syncpill hidden" id="syncPill" data-act="sync-now" title="Sync now"></button>
   <nav class="tabs" id="tabs">
     <button data-tab="home" class="on">Home</button>
+    <button data-tab="rooms">Rooms &amp; boxes</button>
     <button data-tab="items">Items</button>
     <button data-tab="reports">Reports</button>
     <button data-tab="setup">Setup &amp; backup</button>
@@ -155,8 +171,15 @@ body.reporting #report{display:block}
 <input type="file" id="pickRestore" accept=".zip,application/zip" class="hidden">
 <input type="file" id="pickTome" accept=".json,application/json" class="hidden">
 <input type="file" id="pickCSV" accept=".csv,text/csv" class="hidden">
+<input type="file" id="pickVideo" accept="video/*" capture="environment" class="hidden">
+<input type="file" id="pickVideoFile" accept="video/*" class="hidden">
 
 <dialog id="dlg"><div class="dlg-h"><h3 id="dlgTitle"></h3><button class="btn sm ghost" data-close>Close</button></div><div class="dlg-b" id="dlgBody"></div><div class="dlg-f" id="dlgFoot"></div></dialog>
+<dialog id="dlg2"><div class="dlg-h"><h3 id="dlg2Title"></h3><button class="btn sm ghost" data-close2>Close</button></div><div class="dlg-b" id="dlg2Body"></div><div class="dlg-f" id="dlg2Foot"></div></dialog>
+<script>
+/* QR code generator — qrcode-generator 1.4.4, Copyright (c) 2009 Kazuhiko Arase, MIT licence (http://www.d-project.com/). Used for box labels and phone set-up codes. */
+var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],f={},c=function(t,r){o=function(t){for(var r=new Array(t),e=0;e<t;e+=1){r[e]=new Array(t);for(var n=0;n<t;n+=1)r[e][n]=null}return r}(i=4*e+17),l(0,0),l(i-7,0),l(0,i-7),s(),h(),d(t,r),e>=7&&v(t),null==a&&(a=p(e,n,u)),w(a,r)},l=function(t,r){for(var e=-1;e<=7;e+=1)if(!(t+e<=-1||i<=t+e))for(var n=-1;n<=7;n+=1)r+n<=-1||i<=r+n||(o[t+e][r+n]=0<=e&&e<=6&&(0==n||6==n)||0<=n&&n<=6&&(0==e||6==e)||2<=e&&e<=4&&2<=n&&n<=4)},h=function(){for(var t=8;t<i-8;t+=1)null==o[t][6]&&(o[t][6]=t%2==0);for(var r=8;r<i-8;r+=1)null==o[6][r]&&(o[6][r]=r%2==0)},s=function(){for(var t=B.getPatternPosition(e),r=0;r<t.length;r+=1)for(var n=0;n<t.length;n+=1){var i=t[r],a=t[n];if(null==o[i][a])for(var u=-2;u<=2;u+=1)for(var f=-2;f<=2;f+=1)o[i+u][a+f]=-2==u||2==u||-2==f||2==f||0==u&&0==f}},v=function(t){for(var r=B.getBCHTypeNumber(e),n=0;n<18;n+=1){var a=!t&&1==(r>>n&1);o[Math.floor(n/3)][n%3+i-8-3]=a}for(n=0;n<18;n+=1){a=!t&&1==(r>>n&1);o[n%3+i-8-3][Math.floor(n/3)]=a}},d=function(t,r){for(var e=n<<3|r,a=B.getBCHTypeInfo(e),u=0;u<15;u+=1){var f=!t&&1==(a>>u&1);u<6?o[u][8]=f:u<8?o[u+1][8]=f:o[i-15+u][8]=f}for(u=0;u<15;u+=1){f=!t&&1==(a>>u&1);u<8?o[8][i-u-1]=f:u<9?o[8][15-u-1+1]=f:o[8][15-u-1]=f}o[i-8][8]=!t},w=function(t,r){for(var e=-1,n=i-1,a=7,u=0,f=B.getMaskFunction(r),c=i-1;c>0;c-=2)for(6==c&&(c-=1);;){for(var g=0;g<2;g+=1)if(null==o[n][c-g]){var l=!1;u<t.length&&(l=1==(t[u]>>>a&1)),f(n,c-g)&&(l=!l),o[n][c-g]=l,-1==(a-=1)&&(u+=1,a=7)}if((n+=e)<0||i<=n){n-=e,e=-e;break}}},p=function(t,r,e){for(var n=A.getRSBlocks(t,r),o=b(),i=0;i<e.length;i+=1){var a=e[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var u=0;for(i=0;i<n.length;i+=1)u+=n[i].dataCount;if(o.getLengthInBits()>8*u)throw"code length overflow. ("+o.getLengthInBits()+">"+8*u+")";for(o.getLengthInBits()+4<=8*u&&o.put(0,4);o.getLengthInBits()%8!=0;)o.putBit(!1);for(;!(o.getLengthInBits()>=8*u||(o.put(236,8),o.getLengthInBits()>=8*u));)o.put(17,8);return function(t,r){for(var e=0,n=0,o=0,i=new Array(r.length),a=new Array(r.length),u=0;u<r.length;u+=1){var f=r[u].dataCount,c=r[u].totalCount-f;n=Math.max(n,f),o=Math.max(o,c),i[u]=new Array(f);for(var g=0;g<i[u].length;g+=1)i[u][g]=255&t.getBuffer()[g+e];e+=f;var l=B.getErrorCorrectPolynomial(c),h=k(i[u],l.getLength()-1).mod(l);for(a[u]=new Array(l.getLength()-1),g=0;g<a[u].length;g+=1){var s=g+h.getLength()-a[u].length;a[u][g]=s>=0?h.getAt(s):0}}var v=0;for(g=0;g<r.length;g+=1)v+=r[g].totalCount;var d=new Array(v),w=0;for(g=0;g<n;g+=1)for(u=0;u<r.length;u+=1)g<i[u].length&&(d[w]=i[u][g],w+=1);for(g=0;g<o;g+=1)for(u=0;u<r.length;u+=1)g<a[u].length&&(d[w]=a[u][g],w+=1);return d}(o,n)};f.addData=function(t,r){var e=null;switch(r=r||"Byte"){case"Numeric":e=M(t);break;case"Alphanumeric":e=x(t);break;case"Byte":e=m(t);break;case"Kanji":e=L(t);break;default:throw"mode:"+r}u.push(e),a=null},f.isDark=function(t,r){if(t<0||i<=t||r<0||i<=r)throw t+","+r;return o[t][r]},f.getModuleCount=function(){return i},f.make=function(){if(e<1){for(var t=1;t<40;t++){for(var r=A.getRSBlocks(t,n),o=b(),i=0;i<u.length;i++){var a=u[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var g=0;for(i=0;i<r.length;i++)g+=r[i].dataCount;if(o.getLengthInBits()<=8*g)break}e=t}c(!1,function(){for(var t=0,r=0,e=0;e<8;e+=1){c(!0,e);var n=B.getLostPoint(f);(0==e||t>n)&&(t=n,r=e)}return r}())},f.createTableTag=function(t,r){t=t||2;var e="";e+='<table style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: "+(r=void 0===r?4*t:r)+"px;",e+='">',e+="<tbody>";for(var n=0;n<f.getModuleCount();n+=1){e+="<tr>";for(var o=0;o<f.getModuleCount();o+=1)e+='<td style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: 0px;",e+=" width: "+t+"px;",e+=" height: "+t+"px;",e+=" background-color: ",e+=f.isDark(n,o)?"#000000":"#ffffff",e+=";",e+='"/>';e+="</tr>"}return e+="</tbody>",e+="</table>"},f.createSvgTag=function(t,r,e,n){var o={};"object"==typeof arguments[0]&&(t=(o=arguments[0]).cellSize,r=o.margin,e=o.alt,n=o.title),t=t||2,r=void 0===r?4*t:r,(e="string"==typeof e?{text:e}:e||{}).text=e.text||null,e.id=e.text?e.id||"qrcode-description":null,(n="string"==typeof n?{text:n}:n||{}).text=n.text||null,n.id=n.text?n.id||"qrcode-title":null;var i,a,u,c,g=f.getModuleCount()*t+2*r,l="";for(c="l"+t+",0 0,"+t+" -"+t+",0 0,-"+t+"z ",l+='<svg version="1.1" xmlns="http://www.w3.org/2000/svg"',l+=o.scalable?"":' width="'+g+'px" height="'+g+'px"',l+=' viewBox="0 0 '+g+" "+g+'" ',l+=' preserveAspectRatio="xMinYMin meet"',l+=n.text||e.text?' role="img" aria-labelledby="'+y([n.id,e.id].join(" ").trim())+'"':"",l+=">",l+=n.text?'<title id="'+y(n.id)+'">'+y(n.text)+"</title>":"",l+=e.text?'<description id="'+y(e.id)+'">'+y(e.text)+"</description>":"",l+='<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>',l+='<path d="',a=0;a<f.getModuleCount();a+=1)for(u=a*t+r,i=0;i<f.getModuleCount();i+=1)f.isDark(a,i)&&(l+="M"+(i*t+r)+","+u+c);return l+='" stroke="transparent" fill="black"/>',l+="</svg>"},f.createDataURL=function(t,r){t=t||2,r=void 0===r?4*t:r;var e=f.getModuleCount()*t+2*r,n=r,o=e-r;return I(e,e,function(r,e){if(n<=r&&r<o&&n<=e&&e<o){var i=Math.floor((r-n)/t),a=Math.floor((e-n)/t);return f.isDark(a,i)?0:1}return 1})},f.createImgTag=function(t,r,e){t=t||2,r=void 0===r?4*t:r;var n=f.getModuleCount()*t+2*r,o="";return o+="<img",o+=' src="',o+=f.createDataURL(t,r),o+='"',o+=' width="',o+=n,o+='"',o+=' height="',o+=n,o+='"',e&&(o+=' alt="',o+=y(e),o+='"'),o+="/>"};var y=function(t){for(var r="",e=0;e<t.length;e+=1){var n=t.charAt(e);switch(n){case"<":r+="&lt;";break;case">":r+="&gt;";break;case"&":r+="&amp;";break;case'"':r+="&quot;";break;default:r+=n}}return r};return f.createASCII=function(t,r){if((t=t||1)<2)return function(t){t=void 0===t?2:t;var r,e,n,o,i,a=1*f.getModuleCount()+2*t,u=t,c=a-t,g={"██":"█","█ ":"▀"," █":"▄","  ":" "},l={"██":"▀","█ ":"▀"," █":" ","  ":" "},h="";for(r=0;r<a;r+=2){for(n=Math.floor((r-u)/1),o=Math.floor((r+1-u)/1),e=0;e<a;e+=1)i="█",u<=e&&e<c&&u<=r&&r<c&&f.isDark(n,Math.floor((e-u)/1))&&(i=" "),u<=e&&e<c&&u<=r+1&&r+1<c&&f.isDark(o,Math.floor((e-u)/1))?i+=" ":i+="█",h+=t<1&&r+1>=c?l[i]:g[i];h+="\n"}return a%2&&t>0?h.substring(0,h.length-a-1)+Array(a+1).join("▀"):h.substring(0,h.length-1)}(r);t-=1,r=void 0===r?2*t:r;var e,n,o,i,a=f.getModuleCount()*t+2*r,u=r,c=a-r,g=Array(t+1).join("██"),l=Array(t+1).join("  "),h="",s="";for(e=0;e<a;e+=1){for(o=Math.floor((e-u)/t),s="",n=0;n<a;n+=1)i=1,u<=n&&n<c&&u<=e&&e<c&&f.isDark(o,Math.floor((n-u)/t))&&(i=0),s+=i?g:l;for(o=0;o<t;o+=1)h+=s+"\n"}return h.substring(0,h.length-1)},f.renderTo2dContext=function(t,r){r=r||2;for(var e=f.getModuleCount(),n=0;n<e;n++)for(var o=0;o<e;o++)t.fillStyle=f.isDark(n,o)?"black":"white",t.fillRect(n*r,o*r,r,r)},f};t.stringToBytes=(t.stringToBytesFuncs={default:function(t){for(var r=[],e=0;e<t.length;e+=1){var n=t.charCodeAt(e);r.push(255&n)}return r}}).default,t.createStringToBytes=function(t,r){var e=function(){for(var e=S(t),n=function(){var t=e.read();if(-1==t)throw"eof";return t},o=0,i={};;){var a=e.read();if(-1==a)break;var u=n(),f=n()<<8|n();i[String.fromCharCode(a<<8|u)]=f,o+=1}if(o!=r)throw o+" != "+r;return i}(),n="?".charCodeAt(0);return function(t){for(var r=[],o=0;o<t.length;o+=1){var i=t.charCodeAt(o);if(i<128)r.push(i);else{var a=e[t.charAt(o)];"number"==typeof a?(255&a)==a?r.push(a):(r.push(a>>>8),r.push(255&a)):r.push(n)}}return r}};var r,e,n,o,i,a=1,u=2,f=4,c=8,g={L:1,M:0,Q:3,H:2},l=0,h=1,s=2,v=3,d=4,w=5,p=6,y=7,B=(r=[[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50],[6,30,54],[6,32,58],[6,34,62],[6,26,46,66],[6,26,48,70],[6,26,50,74],[6,30,54,78],[6,30,56,82],[6,30,58,86],[6,34,62,90],[6,28,50,72,94],[6,26,50,74,98],[6,30,54,78,102],[6,28,54,80,106],[6,32,58,84,110],[6,30,58,86,114],[6,34,62,90,118],[6,26,50,74,98,122],[6,30,54,78,102,126],[6,26,52,78,104,130],[6,30,56,82,108,134],[6,34,60,86,112,138],[6,30,58,86,114,142],[6,34,62,90,118,146],[6,30,54,78,102,126,150],[6,24,50,76,102,128,154],[6,28,54,80,106,132,158],[6,32,58,84,110,136,162],[6,26,54,82,110,138,166],[6,30,58,86,114,142,170]],e=1335,n=7973,i=function(t){for(var r=0;0!=t;)r+=1,t>>>=1;return r},(o={}).getBCHTypeInfo=function(t){for(var r=t<<10;i(r)-i(e)>=0;)r^=e<<i(r)-i(e);return 21522^(t<<10|r)},o.getBCHTypeNumber=function(t){for(var r=t<<12;i(r)-i(n)>=0;)r^=n<<i(r)-i(n);return t<<12|r},o.getPatternPosition=function(t){return r[t-1]},o.getMaskFunction=function(t){switch(t){case l:return function(t,r){return(t+r)%2==0};case h:return function(t,r){return t%2==0};case s:return function(t,r){return r%3==0};case v:return function(t,r){return(t+r)%3==0};case d:return function(t,r){return(Math.floor(t/2)+Math.floor(r/3))%2==0};case w:return function(t,r){return t*r%2+t*r%3==0};case p:return function(t,r){return(t*r%2+t*r%3)%2==0};case y:return function(t,r){return(t*r%3+(t+r)%2)%2==0};default:throw"bad maskPattern:"+t}},o.getErrorCorrectPolynomial=function(t){for(var r=k([1],0),e=0;e<t;e+=1)r=r.multiply(k([1,C.gexp(e)],0));return r},o.getLengthInBits=function(t,r){if(1<=r&&r<10)switch(t){case a:return 10;case u:return 9;case f:case c:return 8;default:throw"mode:"+t}else if(r<27)switch(t){case a:return 12;case u:return 11;case f:return 16;case c:return 10;default:throw"mode:"+t}else{if(!(r<41))throw"type:"+r;switch(t){case a:return 14;case u:return 13;case f:return 16;case c:return 12;default:throw"mode:"+t}}},o.getLostPoint=function(t){for(var r=t.getModuleCount(),e=0,n=0;n<r;n+=1)for(var o=0;o<r;o+=1){for(var i=0,a=t.isDark(n,o),u=-1;u<=1;u+=1)if(!(n+u<0||r<=n+u))for(var f=-1;f<=1;f+=1)o+f<0||r<=o+f||0==u&&0==f||a==t.isDark(n+u,o+f)&&(i+=1);i>5&&(e+=3+i-5)}for(n=0;n<r-1;n+=1)for(o=0;o<r-1;o+=1){var c=0;t.isDark(n,o)&&(c+=1),t.isDark(n+1,o)&&(c+=1),t.isDark(n,o+1)&&(c+=1),t.isDark(n+1,o+1)&&(c+=1),0!=c&&4!=c||(e+=3)}for(n=0;n<r;n+=1)for(o=0;o<r-6;o+=1)t.isDark(n,o)&&!t.isDark(n,o+1)&&t.isDark(n,o+2)&&t.isDark(n,o+3)&&t.isDark(n,o+4)&&!t.isDark(n,o+5)&&t.isDark(n,o+6)&&(e+=40);for(o=0;o<r;o+=1)for(n=0;n<r-6;n+=1)t.isDark(n,o)&&!t.isDark(n+1,o)&&t.isDark(n+2,o)&&t.isDark(n+3,o)&&t.isDark(n+4,o)&&!t.isDark(n+5,o)&&t.isDark(n+6,o)&&(e+=40);var g=0;for(o=0;o<r;o+=1)for(n=0;n<r;n+=1)t.isDark(n,o)&&(g+=1);return e+=Math.abs(100*g/r/r-50)/5*10},o),C=function(){for(var t=new Array(256),r=new Array(256),e=0;e<8;e+=1)t[e]=1<<e;for(e=8;e<256;e+=1)t[e]=t[e-4]^t[e-5]^t[e-6]^t[e-8];for(e=0;e<255;e+=1)r[t[e]]=e;var n={glog:function(t){if(t<1)throw"glog("+t+")";return r[t]},gexp:function(r){for(;r<0;)r+=255;for(;r>=256;)r-=255;return t[r]}};return n}();function k(t,r){if(void 0===t.length)throw t.length+"/"+r;var e=function(){for(var e=0;e<t.length&&0==t[e];)e+=1;for(var n=new Array(t.length-e+r),o=0;o<t.length-e;o+=1)n[o]=t[o+e];return n}(),n={getAt:function(t){return e[t]},getLength:function(){return e.length},multiply:function(t){for(var r=new Array(n.getLength()+t.getLength()-1),e=0;e<n.getLength();e+=1)for(var o=0;o<t.getLength();o+=1)r[e+o]^=C.gexp(C.glog(n.getAt(e))+C.glog(t.getAt(o)));return k(r,0)},mod:function(t){if(n.getLength()-t.getLength()<0)return n;for(var r=C.glog(n.getAt(0))-C.glog(t.getAt(0)),e=new Array(n.getLength()),o=0;o<n.getLength();o+=1)e[o]=n.getAt(o);for(o=0;o<t.getLength();o+=1)e[o]^=C.gexp(C.glog(t.getAt(o))+r);return k(e,0).mod(t)}};return n}var A=function(){var t=[[1,26,19],[1,26,16],[1,26,13],[1,26,9],[1,44,34],[1,44,28],[1,44,22],[1,44,16],[1,70,55],[1,70,44],[2,35,17],[2,35,13],[1,100,80],[2,50,32],[2,50,24],[4,25,9],[1,134,108],[2,67,43],[2,33,15,2,34,16],[2,33,11,2,34,12],[2,86,68],[4,43,27],[4,43,19],[4,43,15],[2,98,78],[4,49,31],[2,32,14,4,33,15],[4,39,13,1,40,14],[2,121,97],[2,60,38,2,61,39],[4,40,18,2,41,19],[4,40,14,2,41,15],[2,146,116],[3,58,36,2,59,37],[4,36,16,4,37,17],[4,36,12,4,37,13],[2,86,68,2,87,69],[4,69,43,1,70,44],[6,43,19,2,44,20],[6,43,15,2,44,16],[4,101,81],[1,80,50,4,81,51],[4,50,22,4,51,23],[3,36,12,8,37,13],[2,116,92,2,117,93],[6,58,36,2,59,37],[4,46,20,6,47,21],[7,42,14,4,43,15],[4,133,107],[8,59,37,1,60,38],[8,44,20,4,45,21],[12,33,11,4,34,12],[3,145,115,1,146,116],[4,64,40,5,65,41],[11,36,16,5,37,17],[11,36,12,5,37,13],[5,109,87,1,110,88],[5,65,41,5,66,42],[5,54,24,7,55,25],[11,36,12,7,37,13],[5,122,98,1,123,99],[7,73,45,3,74,46],[15,43,19,2,44,20],[3,45,15,13,46,16],[1,135,107,5,136,108],[10,74,46,1,75,47],[1,50,22,15,51,23],[2,42,14,17,43,15],[5,150,120,1,151,121],[9,69,43,4,70,44],[17,50,22,1,51,23],[2,42,14,19,43,15],[3,141,113,4,142,114],[3,70,44,11,71,45],[17,47,21,4,48,22],[9,39,13,16,40,14],[3,135,107,5,136,108],[3,67,41,13,68,42],[15,54,24,5,55,25],[15,43,15,10,44,16],[4,144,116,4,145,117],[17,68,42],[17,50,22,6,51,23],[19,46,16,6,47,17],[2,139,111,7,140,112],[17,74,46],[7,54,24,16,55,25],[34,37,13],[4,151,121,5,152,122],[4,75,47,14,76,48],[11,54,24,14,55,25],[16,45,15,14,46,16],[6,147,117,4,148,118],[6,73,45,14,74,46],[11,54,24,16,55,25],[30,46,16,2,47,17],[8,132,106,4,133,107],[8,75,47,13,76,48],[7,54,24,22,55,25],[22,45,15,13,46,16],[10,142,114,2,143,115],[19,74,46,4,75,47],[28,50,22,6,51,23],[33,46,16,4,47,17],[8,152,122,4,153,123],[22,73,45,3,74,46],[8,53,23,26,54,24],[12,45,15,28,46,16],[3,147,117,10,148,118],[3,73,45,23,74,46],[4,54,24,31,55,25],[11,45,15,31,46,16],[7,146,116,7,147,117],[21,73,45,7,74,46],[1,53,23,37,54,24],[19,45,15,26,46,16],[5,145,115,10,146,116],[19,75,47,10,76,48],[15,54,24,25,55,25],[23,45,15,25,46,16],[13,145,115,3,146,116],[2,74,46,29,75,47],[42,54,24,1,55,25],[23,45,15,28,46,16],[17,145,115],[10,74,46,23,75,47],[10,54,24,35,55,25],[19,45,15,35,46,16],[17,145,115,1,146,116],[14,74,46,21,75,47],[29,54,24,19,55,25],[11,45,15,46,46,16],[13,145,115,6,146,116],[14,74,46,23,75,47],[44,54,24,7,55,25],[59,46,16,1,47,17],[12,151,121,7,152,122],[12,75,47,26,76,48],[39,54,24,14,55,25],[22,45,15,41,46,16],[6,151,121,14,152,122],[6,75,47,34,76,48],[46,54,24,10,55,25],[2,45,15,64,46,16],[17,152,122,4,153,123],[29,74,46,14,75,47],[49,54,24,10,55,25],[24,45,15,46,46,16],[4,152,122,18,153,123],[13,74,46,32,75,47],[48,54,24,14,55,25],[42,45,15,32,46,16],[20,147,117,4,148,118],[40,75,47,7,76,48],[43,54,24,22,55,25],[10,45,15,67,46,16],[19,148,118,6,149,119],[18,75,47,31,76,48],[34,54,24,34,55,25],[20,45,15,61,46,16]],r=function(t,r){var e={};return e.totalCount=t,e.dataCount=r,e},e={};return e.getRSBlocks=function(e,n){var o=function(r,e){switch(e){case g.L:return t[4*(r-1)+0];case g.M:return t[4*(r-1)+1];case g.Q:return t[4*(r-1)+2];case g.H:return t[4*(r-1)+3];default:return}}(e,n);if(void 0===o)throw"bad rs block @ typeNumber:"+e+"/errorCorrectionLevel:"+n;for(var i=o.length/3,a=[],u=0;u<i;u+=1)for(var f=o[3*u+0],c=o[3*u+1],l=o[3*u+2],h=0;h<f;h+=1)a.push(r(c,l));return a},e}(),b=function(){var t=[],r=0,e={getBuffer:function(){return t},getAt:function(r){var e=Math.floor(r/8);return 1==(t[e]>>>7-r%8&1)},put:function(t,r){for(var n=0;n<r;n+=1)e.putBit(1==(t>>>r-n-1&1))},getLengthInBits:function(){return r},putBit:function(e){var n=Math.floor(r/8);t.length<=n&&t.push(0),e&&(t[n]|=128>>>r%8),r+=1}};return e},M=function(t){var r=a,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+2<r.length;)t.put(o(r.substring(n,n+3)),10),n+=3;n<r.length&&(r.length-n==1?t.put(o(r.substring(n,n+1)),4):r.length-n==2&&t.put(o(r.substring(n,n+2)),7))}},o=function(t){for(var r=0,e=0;e<t.length;e+=1)r=10*r+i(t.charAt(e));return r},i=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);throw"illegal char :"+t};return n},x=function(t){var r=u,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+1<r.length;)t.put(45*o(r.charAt(n))+o(r.charAt(n+1)),11),n+=2;n<r.length&&t.put(o(r.charAt(n)),6)}},o=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);if("A"<=t&&t<="Z")return t.charCodeAt(0)-"A".charCodeAt(0)+10;switch(t){case" ":return 36;case"$":return 37;case"%":return 38;case"*":return 39;case"+":return 40;case"-":return 41;case".":return 42;case"/":return 43;case":":return 44;default:throw"illegal char :"+t}};return n},m=function(r){var e=f,n=t.stringToBytes(r),o={getMode:function(){return e},getLength:function(t){return n.length},write:function(t){for(var r=0;r<n.length;r+=1)t.put(n[r],8)}};return o},L=function(r){var e=c,n=t.stringToBytesFuncs.SJIS;if(!n)throw"sjis not supported.";!function(){var t=n("友");if(2!=t.length||38726!=(t[0]<<8|t[1]))throw"sjis not supported."}();var o=n(r),i={getMode:function(){return e},getLength:function(t){return~~(o.length/2)},write:function(t){for(var r=o,e=0;e+1<r.length;){var n=(255&r[e])<<8|255&r[e+1];if(33088<=n&&n<=40956)n-=33088;else{if(!(57408<=n&&n<=60351))throw"illegal char at "+(e+1)+"/"+n;n-=49472}n=192*(n>>>8&255)+(255&n),t.put(n,13),e+=2}if(e<r.length)throw"illegal char at "+(e+1)}};return i},D=function(){var t=[],r={writeByte:function(r){t.push(255&r)},writeShort:function(t){r.writeByte(t),r.writeByte(t>>>8)},writeBytes:function(t,e,n){e=e||0,n=n||t.length;for(var o=0;o<n;o+=1)r.writeByte(t[o+e])},writeString:function(t){for(var e=0;e<t.length;e+=1)r.writeByte(t.charCodeAt(e))},toByteArray:function(){return t},toString:function(){var r="";r+="[";for(var e=0;e<t.length;e+=1)e>0&&(r+=","),r+=t[e];return r+="]"}};return r},S=function(t){var r=t,e=0,n=0,o=0,i={read:function(){for(;o<8;){if(e>=r.length){if(0==o)return-1;throw"unexpected end of file./"+o}var t=r.charAt(e);if(e+=1,"="==t)return o=0,-1;t.match(/^\s$/)||(n=n<<6|a(t.charCodeAt(0)),o+=6)}var i=n>>>o-8&255;return o-=8,i}},a=function(t){if(65<=t&&t<=90)return t-65;if(97<=t&&t<=122)return t-97+26;if(48<=t&&t<=57)return t-48+52;if(43==t)return 62;if(47==t)return 63;throw"c:"+t};return i},I=function(t,r,e){for(var n=function(t,r){var e=t,n=r,o=new Array(t*r),i={setPixel:function(t,r,n){o[r*e+t]=n},write:function(t){t.writeString("GIF87a"),t.writeShort(e),t.writeShort(n),t.writeByte(128),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(255),t.writeByte(255),t.writeByte(255),t.writeString(","),t.writeShort(0),t.writeShort(0),t.writeShort(e),t.writeShort(n),t.writeByte(0);var r=a(2);t.writeByte(2);for(var o=0;r.length-o>255;)t.writeByte(255),t.writeBytes(r,o,255),o+=255;t.writeByte(r.length-o),t.writeBytes(r,o,r.length-o),t.writeByte(0),t.writeString(";")}},a=function(t){for(var r=1<<t,e=1+(1<<t),n=t+1,i=u(),a=0;a<r;a+=1)i.add(String.fromCharCode(a));i.add(String.fromCharCode(r)),i.add(String.fromCharCode(e));var f,c,g,l=D(),h=(f=l,c=0,g=0,{write:function(t,r){if(t>>>r!=0)throw"length over";for(;c+r>=8;)f.writeByte(255&(t<<c|g)),r-=8-c,t>>>=8-c,g=0,c=0;g|=t<<c,c+=r},flush:function(){c>0&&f.writeByte(g)}});h.write(r,n);var s=0,v=String.fromCharCode(o[s]);for(s+=1;s<o.length;){var d=String.fromCharCode(o[s]);s+=1,i.contains(v+d)?v+=d:(h.write(i.indexOf(v),n),i.size()<4095&&(i.size()==1<<n&&(n+=1),i.add(v+d)),v=d)}return h.write(i.indexOf(v),n),h.write(e,n),h.flush(),l.toByteArray()},u=function(){var t={},r=0,e={add:function(n){if(e.contains(n))throw"dup key:"+n;t[n]=r,r+=1},size:function(){return r},indexOf:function(r){return t[r]},contains:function(r){return void 0!==t[r]}};return e};return i}(t,r),o=0;o<r;o+=1)for(var i=0;i<t;i+=1)n.setPixel(i,o,e(i,o));var a=D();n.write(a);for(var u=function(){var t=0,r=0,e=0,n="",o={},i=function(t){n+=String.fromCharCode(a(63&t))},a=function(t){if(t<0);else{if(t<26)return 65+t;if(t<52)return t-26+97;if(t<62)return t-52+48;if(62==t)return 43;if(63==t)return 47}throw"n:"+t};return o.writeByte=function(n){for(t=t<<8|255&n,r+=8,e+=1;r>=6;)i(t>>>r-6),r-=6},o.flush=function(){if(r>0&&(i(t<<6-r),t=0,r=0),e%3!=0)for(var o=3-e%3,a=0;a<o;a+=1)n+="="},o.toString=function(){return n},o}(),f=a.toByteArray(),c=0;c<f.length;c+=1)u.writeByte(f[c]);return u.flush(),"data:image/gif;base64,"+u};return t}();qrcode.stringToBytesFuncs["UTF-8"]=function(t){return function(t){for(var r=[],e=0;e<t.length;e++){var n=t.charCodeAt(e);n<128?r.push(n):n<2048?r.push(192|n>>6,128|63&n):n<55296||n>=57344?r.push(224|n>>12,128|n>>6&63,128|63&n):(e++,n=65536+((1023&n)<<10|1023&t.charCodeAt(e)),r.push(240|n>>18,128|n>>12&63,128|n>>6&63,128|63&n))}return r}(t)},function(t){"function"==typeof define&&define.amd?define([],t):"object"==typeof exports&&(module.exports=t())}(function(){return qrcode});
+</script>
 
 <script>
 'use strict';
@@ -167,33 +190,39 @@ body.reporting #report{display:block}
    .zip backup that carries the data, every photo and this app.
    ═══════════════════════════════════════════════════════════════ */
 const APP_NAME = 'Home Inventory';
-const APP_VERSION = 'v1.1';
+const APP_VERSION = 'v1.2';
 const APP_DATE = '2026-12-19';
+const APP_WEB = 'https://gordonjohansen.github.io/Home-Inventory/';
 // Captured before anything renders, so a backup carries a clean copy of the app.
 const APP_SOURCE = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+const APP_URL = location.protocol === 'https:' ? location.origin + location.pathname.replace(/index\.html?$/i, '') : APP_WEB;
 
 const DEFAULT_ROOMS = ['Living room','Kitchen','Dining room','Primary bedroom','Bedroom 2','Office','Library','Game room','Basement','Garage','Attic','Storage','Outdoors'];
 const DEFAULT_CATEGORIES = ['Books','Games','Collectibles','Electronics','Furniture','Appliances','Art & decor','Jewellery & watches','Tools','Clothing','Musical instruments','Sports & outdoor','Kitchenware','Other'];
 const BACKUP_DAYS = 30;
+const TOME_CAT = 'Tome & Table collections';
 
 /* ─── small helpers ─── */
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const nowISO = () => new Date().toISOString();
 const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); };
 const num = v => { const n = parseFloat(String(v ?? '').replace(/[^0-9.\-]/g, '')); return isFinite(n) ? n : 0; };
 const money = n => (n || 0).toLocaleString('en-CA', { style:'currency', currency:'CAD', maximumFractionDigits: (Math.round(n) === n ? 0 : 2) });
+const mb = n => (n / 1048576).toFixed(n < 10485760 ? 1 : 0) + ' MB';
 const qty = it => Math.max(1, parseInt(it.quantity, 10) || 1);
 const itemValue = it => num(it.value) * qty(it);
 const itemPaid = it => num(it.purchasePrice) * qty(it);
 const daysSince = iso => iso ? Math.floor((Date.now() - new Date(iso).getTime()) / 864e5) : Infinity;
-function toast(msg){ const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('on'), 2600); }
+function toast(msg, ms){ const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('on'), ms || 2600); }
 function download(name, data, type){ const b = data instanceof Blob ? data : new Blob([data], { type }); const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
 
-/* ═══ STORAGE: IndexedDB ═══
-   items    {id, …fields}
-   files    {id, itemId, kind:'photo'|'doc', name, type, blob, thumb}
+/* ═══ STORAGE: IndexedDB (same stores as v1.0–v1.1) ═══
+   items    {id, created, updated, …fields}
+   files    {id, itemId, room, kind:'photo'|'doc'|'video', name, type, size, created, blob, thumb}
+            blob may be null on a phone that keeps only thumbnails; it is fetched from OneDrive when opened.
    settings {k, v}                                                    */
 const DB_NAME = 'homeInventory';
 let db;
@@ -224,33 +253,44 @@ const dbClear = s => tx(s, 'readwrite', st => st.clear());
 
 /* in-memory state */
 let items = [];
-let fileMeta = new Map();   // id -> {id,itemId,kind,name,type} (no blobs)
+let fileMeta = new Map();   // id -> metadata (no blobs), plus has:true when the full file is on this device
 let S = {};                 // settings
+// Settings shared between devices through sync; everything else stays on this device.
+const SYNCED = ['rooms','categories','owner','estate','links','tome','coverage'];
 const SETTING_DEFAULTS = () => ({
   rooms: DEFAULT_ROOMS.slice(), categories: DEFAULT_CATEGORIES.slice(),
   owner: { name:'', address:'', phone:'', insurer:'', policy:'', agent:'' },
   estate: { letter:'', backupWhere:'', contacts:'' },
   links: { tome:'', planner:'https://gordonjohansen.github.io/Task-Planner/' },
-  lastBackup:'', lastSaved:'', tome:null
+  coverage: { contents:'', subs:[] },
+  boxes: [], tomb: {}, setAt: {},
+  lastBackup:'', tome:null, uploaded: []
 });
+const metaOf = f => ({ id:f.id, itemId:f.itemId || '', room:f.room || '', kind:f.kind, name:f.name, type:f.type, size:f.size || (f.blob ? f.blob.size : 0), created:f.created || '', has: !!f.blob, hasThumb: !!f.thumb });
 async function loadAll(){
   items = await dbAll('items');
   const files = await dbAll('files');
-  fileMeta = new Map(files.map(f => [f.id, { id:f.id, itemId:f.itemId, kind:f.kind, name:f.name, type:f.type }]));
+  fileMeta = new Map(files.map(f => [f.id, metaOf(f)]));
   const rows = await dbAll('settings');
   S = SETTING_DEFAULTS();
   for (const r of rows) S[r.k] = r.v;
 }
-async function setSetting(k, v){ S[k] = v; await dbPut('settings', { k, v }); if (k !== 'folder' && k !== 'folderWritten') touch(); }
-function touch(){ S.lastSaved = new Date().toISOString(); dbPut('settings', { k:'lastSaved', v:S.lastSaved }); scheduleFolderSave(); }
+async function setSetting(k, v){
+  S[k] = v; await dbPut('settings', { k, v });
+  if (SYNCED.includes(k)) { S.setAt = { ...(S.setAt || {}), [k]: nowISO() }; await dbPut('settings', { k:'setAt', v:S.setAt }); touch(); }
+}
+async function tombstone(id){ S.tomb = { ...(S.tomb || {}), [id]: nowISO() }; await dbPut('settings', { k:'tomb', v:S.tomb }); }
+function touch(){ scheduleSync(); }
 
 /* object URLs for photos, made once per file */
 const urlCache = new Map();
 async function fileURL(id, thumb){
   const key = id + (thumb ? ':t' : '');
   if (urlCache.has(key)) return urlCache.get(key);
-  const f = await dbGet('files', id); if (!f) return '';
-  const b = (thumb && f.thumb) ? f.thumb : f.blob; if (!b) return '';
+  let f = await dbGet('files', id); if (!f) return '';
+  let b = (thumb && f.thumb) ? f.thumb : f.blob;
+  if (!b && !thumb) b = await fetchFullFile(f);
+  if (!b) return '';
   const u = URL.createObjectURL(b); urlCache.set(key, u); return u;
 }
 function dropURLs(id){ for (const k of [id, id + ':t']) { if (urlCache.has(k)) { URL.revokeObjectURL(urlCache.get(k)); urlCache.delete(k); } } }
@@ -263,48 +303,72 @@ async function shrink(file, max, quality){
   c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height); bmp.close && bmp.close();
   return await new Promise(res => c.toBlob(res, 'image/jpeg', quality));
 }
-async function storeFile(file, itemId, kind){
+async function storeFile(file, itemId, kind, room){
   const id = uid(); let blob = file, thumb = null, type = file.type || 'application/octet-stream', name = file.name || (kind + '.jpg');
   if (type.startsWith('image/')) {
     try { blob = await shrink(file, 1600, .82); thumb = await shrink(file, 360, .72); type = 'image/jpeg'; name = name.replace(/\.[^.]+$/, '') + '.jpg'; }
     catch (e) { console.warn('Could not resize; keeping original', e); }
   }
-  const rec = { id, itemId, kind, name, type, blob, thumb };
+  if (kind === 'video' && !/\.[a-z0-9]{2,4}$/i.test(name)) name += type.includes('quicktime') ? '.mov' : type.includes('webm') ? '.webm' : '.mp4';
+  const rec = { id, itemId: itemId || '', room: room || '', kind, name, type, size: blob.size, created: nowISO(), blob, thumb };
   await dbPut('files', rec);
-  fileMeta.set(id, { id, itemId, kind, name, type });
-  folderWriteFile(rec);
+  fileMeta.set(id, metaOf(rec));
+  touch();
   return id;
 }
-async function deleteFile(id){ await dbDel('files', id); fileMeta.delete(id); dropURLs(id); folderRemoveFile(id); }
-function fileExt(m){ return m.type === 'application/pdf' ? 'pdf' : m.type === 'image/png' ? 'png' : m.type.startsWith('image/') ? 'jpg' : ((m.name.match(/\.([a-z0-9]{1,5})$/i) || [,'bin'])[1]); }
+async function deleteFile(id){
+  const m = fileMeta.get(id);
+  await dbDel('files', id); fileMeta.delete(id); dropURLs(id); await tombstone(id);
+  if (m && (S.uploaded || []).includes(id)) { S.removeQ = [...(S.removeQ || []), filePath(m), thumbPath(m)]; await dbPut('settings', { k:'removeQ', v:S.removeQ }); }
+  touch();
+}
+function fileExt(m){
+  if (m.type === 'application/pdf') return 'pdf';
+  if (m.type === 'image/png') return 'png';
+  if (m.type.startsWith('image/')) return 'jpg';
+  return ((m.name.match(/\.([a-z0-9]{1,5})$/i) || [,'bin'])[1]).toLowerCase();
+}
 function filePath(m){ return 'files/' + m.id + '.' + fileExt(m); }
+function thumbPath(m){ return 'files/' + m.id + '.t.jpg'; }
 
 /* ═══ ITEMS ═══ */
-const FIELDS = ['name','description','room','spot','category','make','model','serial','quantity','purchaseDate','purchasePrice','purchaseFrom','value','valueDate','valueSource','beneficiary','notes'];
-function blankItem(){ return { id:uid(), created:new Date().toISOString(), updated:'', name:'', description:'', room:'', spot:'', category:'', make:'', model:'', serial:'', quantity:'1', purchaseDate:'', purchasePrice:'', purchaseFrom:'', value:'', valueDate:'', valueSource:'', valueHistory:[], beneficiary:'', notes:'', photos:[], docs:[] }; }
+const FIELDS = ['name','description','room','spot','category','make','model','serial','barcode','quantity','purchaseDate','purchasePrice','purchaseFrom','value','valueDate','valueSource','beneficiary','notes'];
+function blankItem(){ return { id:uid(), created:nowISO(), updated:'', name:'', description:'', room:'', spot:'', box:'', category:'', make:'', model:'', serial:'', barcode:'', quantity:'1', purchaseDate:'', purchasePrice:'', purchaseFrom:'', value:'', valueDate:'', valueSource:'', valueHistory:[], beneficiary:'', notes:'', photos:[], docs:[] }; }
 function needsDetails(it){ return !it.name || !it.room || !it.value || !(it.photos || []).length; }
 async function saveItem(it){
-  it.updated = new Date().toISOString();
+  it.updated = nowISO();
   await dbPut('items', it);
   const i = items.findIndex(x => x.id === it.id); if (i >= 0) items[i] = it; else items.push(it);
   touch();
 }
 async function deleteItem(it){
   for (const id of [...(it.photos || []), ...(it.docs || [])]) await deleteFile(id);
-  await dbDel('items', it.id); items = items.filter(x => x.id !== it.id); touch();
+  await dbDel('items', it.id); items = items.filter(x => x.id !== it.id); await tombstone(it.id); touch();
+}
+
+/* ═══ BOXES (containers inside a room) ═══ */
+const boxes = () => (S.boxes || []);
+const boxById = id => boxes().find(b => b.id === id);
+const boxLabel = b => b ? (b.room ? b.room + ' › ' : '') + b.name : '';
+async function saveBox(b){ b.updated = nowISO(); const list = boxes().filter(x => x.id !== b.id); list.push(b); S.boxes = list; await dbPut('settings', { k:'boxes', v:list }); touch(); }
+async function deleteBox(b){
+  S.boxes = boxes().filter(x => x.id !== b.id); await dbPut('settings', { k:'boxes', v:S.boxes }); await tombstone(b.id);
+  for (const it of items.filter(i => i.box === b.id)) { it.box = ''; await saveItem(it); }
+  touch();
 }
 
 /* ═══ VIEWS ═══ */
 let tab = 'home';
-const F = { q:'', room:'', cat:'', show:'' };
+const F = { q:'', room:'', cat:'', show:'', box:'' };
 function setTab(t){ tab = t; $$('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === t)); render(); window.scrollTo(0, 0); }
 async function render(){
-  renderLinks();
+  renderLinks(); renderSyncPill();
   const v = $('#view');
   if (tab === 'home') v.innerHTML = viewHome();
+  else if (tab === 'rooms') v.innerHTML = viewRooms();
   else if (tab === 'items') { v.innerHTML = viewItems(); fillItemPhotos(); }
   else if (tab === 'reports') v.innerHTML = viewReports();
-  else if (tab === 'setup') v.innerHTML = viewSetup();
+  else if (tab === 'setup') { v.innerHTML = viewSetup(); fillSetupQR(); }
 }
 function renderLinks(){
   const L = S.links || {}; const out = [];
@@ -330,12 +394,33 @@ function backupBanner(){
   if (d > BACKUP_DAYS) return `<div class="banner warn"><div class="grow"><b>Last backup was ${d} days ago.</b> Make a fresh one and take it off-site.</div><button class="btn gold" data-act="backup">Make a backup now</button></div>`;
   return '';
 }
-function folderBanner(){
-  if (folder.state === 'needs-permission') return `<div class="banner"><div class="grow">Your data folder <b>${esc(folder.name)}</b> needs a click to reconnect (the browser asks after each restart).</div><button class="btn" data-act="folder-reconnect">Reconnect data folder</button></div>`;
-  if (folder.state === 'newer') return `<div class="banner"><div class="grow">The data folder has newer changes (saved ${esc(fmtWhen(folder.newerAt))}), probably from another computer.</div><button class="btn gold" data-act="folder-load">Load them</button><button class="btn ghost" data-act="folder-ignore">Keep this computer's</button></div>`;
-  return '';
-}
 function fmtWhen(iso){ if (!iso) return 'never'; const d = new Date(iso); return d.toLocaleDateString('en-CA', { year:'numeric', month:'short', day:'numeric' }) + ' ' + d.toLocaleTimeString('en-CA', { hour:'numeric', minute:'2-digit' }); }
+
+/* ─── coverage check ─── */
+function coverageRows(){
+  const C = S.coverage || {}; const T = totals(); const rows = [];
+  const lim = num(C.contents);
+  if (lim) rows.push({ label:'All contents', used: T.value + T.tome, limit: lim });
+  for (const s of (C.subs || [])) {
+    const l = num(s.limit); if (!s.cat || !l) continue;
+    const used = s.cat === TOME_CAT ? T.tome : (T.byCat[s.cat] ? T.byCat[s.cat].v : 0);
+    rows.push({ label: s.cat, used, limit: l, note: s.note || '' });
+  }
+  return rows;
+}
+function coverageCard(forReport){
+  const rows = coverageRows();
+  if (!rows.length) return forReport ? '' : `<div class="card"><div class="row"><h3 class="grow" style="margin:0">Coverage check</h3><a href="#" class="small" data-gotab="setup">Enter your policy limits →</a></div><p class="small muted">Enter your contents limit and any sub-limits from your policy (jewellery, collectibles, electronics…) and this shows where your recorded values go over them.</p></div>`;
+  const line = r => { const pct = Math.min(100, r.used / r.limit * 100); const over = r.used > r.limit, near = !over && r.used > r.limit * .9;
+    const st = over ? `<span class="pill bad">Over by ${money(r.used - r.limit)}</span>` : near ? '<span class="pill warn">Within 10%</span>' : '<span class="pill ok">Covered</span>';
+    return forReport ? `<tr><td>${esc(r.label)}</td><td style="text-align:right">${money(r.used)}</td><td style="text-align:right">${money(r.limit)}</td><td>${over ? '<b>Over by ' + money(r.used - r.limit) + '</b>' : 'Within limit'}</td></tr>`
+      : `<div style="margin:.55rem 0"><div class="row"><span class="grow"><b>${esc(r.label)}</b> <span class="small muted">${money(r.used)} of ${money(r.limit)}</span></span>${st}</div><div class="bar ${over ? 'over' : near ? 'near' : ''}"><i style="width:${pct}%"></i></div></div>`; };
+  if (forReport) return `<h2 class="gold">Coverage check</h2><table><tr><th>Limit</th><th style="text-align:right">Recorded value</th><th style="text-align:right">Policy limit</th><th>Status</th></tr>${rows.map(line).join('')}</table>`;
+  const anyOver = rows.some(r => r.used > r.limit);
+  return `<div class="card"><div class="row"><h3 class="grow" style="margin:0">Coverage check</h3><a href="#" class="small" data-gotab="setup">Edit limits →</a></div>
+    ${anyOver ? '<p class="small"><b>Some recorded values are over your policy limits.</b> Ask your broker about raising the limit or listing (scheduling) those items separately.</p>' : ''}
+    ${rows.map(line).join('')}</div>`;
+}
 
 function viewHome(){
   const T = totals(); const need = items.filter(needsDetails).length;
@@ -343,7 +428,7 @@ function viewHome(){
   const cats = Object.entries(T.byCat).sort((a, b) => b[1].v - a[1].v);
   const tbl = (rows, label) => rows.length ? `<table class="t"><tr><th>${label}</th><th class="num">Items</th><th class="num">Value</th></tr>${rows.map(([k, o]) => `<tr><td><a href="#" data-filter="${label === 'Room' ? 'room' : 'cat'}" data-val="${esc(k)}">${esc(k)}</a></td><td class="num">${o.n}</td><td class="num">${money(o.v)}</td></tr>`).join('')}</table>` : '<p class="muted">Nothing yet.</p>';
   const tome = S.tome;
-  return `${folderBanner()}${backupBanner()}
+  return `${syncBanner()}${backupBanner()}
   <div class="card"><h2>Your household at a glance</h2>
     <div class="stats">
       <div class="stat"><b>${money(T.value + T.tome)}</b><span>Total recorded value${T.tome ? ' (incl. collections)' : ''}</span></div>
@@ -351,8 +436,9 @@ function viewHome(){
       <div class="stat"><b>${money(T.paid)}</b><span>Total paid (where known)</span></div>
       <div class="stat"><b>${need}</b><span><a href="#" data-act="show-need">Need details →</a></span></div>
     </div>
-    ${items.length ? '' : `<div class="empty" style="margin-top:1rem"><p><b>Start with one room.</b> Walk in, tap <b>📷 Quick add</b>, photograph a shelf or an item, pick the room, save. Fill in names and values later from the “Need details” list.</p><p class="small">Books and games you already catalogue in Tome &amp; Table don’t need re-entering: import its backup under Setup.</p></div>`}
+    ${items.length ? '' : `<div class="empty" style="margin-top:1rem"><p><b>Start with one room.</b> Walk in, tap <b>📷 Quick add</b>, photograph a shelf or an item, pick the room, save. Fill in names and values later from the “Need details” list. Under <b>Rooms &amp; boxes</b> you can also record a short video walk-through of each room.</p><p class="small">Books and games you already catalogue in Tome &amp; Table don’t need re-entering: import its backup under Setup.</p></div>`}
   </div>
+  ${coverageCard(false)}
   <div class="fgrid">
     <div class="card"><h3>By room</h3>${tbl(rooms, 'Room')}</div>
     <div class="card"><h3>By category</h3>${tbl(cats, 'Category')}</div>
@@ -368,17 +454,36 @@ function tomeTable(t){
   </table>`;
 }
 
+/* ─── rooms, boxes, videos ─── */
+function allRooms(){ const r = [...S.rooms]; for (const it of items) if (it.room && !r.includes(it.room)) r.push(it.room); for (const b of boxes()) if (b.room && !r.includes(b.room)) r.push(b.room); return r; }
+const roomVideos = room => [...fileMeta.values()].filter(m => m.kind === 'video' && m.room === room).sort((a, b) => (b.created || '').localeCompare(a.created || ''));
+function viewRooms(){
+  const T = totals();
+  const cards = allRooms().map(r => {
+    const bx = boxes().filter(b => b.room === r).sort((a, b) => a.name.localeCompare(b.name));
+    const vids = roomVideos(r); const t = T.byRoom[r] || { n:0, v:0 };
+    return `<div class="card"><div class="row"><h3 class="grow" style="margin:0"><a href="#" data-filter="room" data-val="${esc(r)}" style="text-decoration:none">${esc(r)}</a></h3><span class="small muted">${t.n} item${t.n === 1 ? '' : 's'} · ${money(t.v)}</span></div>
+      <div style="margin:.5rem 0">${bx.map(b => `<span class="chip" data-box="${b.id}">📦 ${esc(b.name)} <span class="muted">${items.filter(i => i.box === b.id).length}</span></span>`).join('') || '<span class="small muted">No boxes yet.</span>'}</div>
+      <div style="margin:.4rem 0">${vids.map(v => `<span class="chip" data-video="${v.id}">🎥 ${esc(fmtWhen(v.created))} <span class="muted">${mb(v.size || 0)}</span></span>`).join('') || '<span class="small muted">No video walk-through yet.</span>'}</div>
+      <div class="row"><button class="btn sm" data-act="video-record" data-room="${esc(r)}">🎥 Record walk-through</button><button class="btn ghost sm" data-act="box-new" data-room="${esc(r)}">＋ Box or shelf</button><button class="btn ghost sm" data-act="item-in-room" data-room="${esc(r)}">＋ Item here</button></div></div>`;
+  });
+  return `<div class="card"><div class="row"><h2 class="grow" style="margin:0">Rooms &amp; boxes</h2><button class="btn gold" data-act="scan-box">Scan a box label</button><button class="btn ghost" data-act="labels-all">Print box labels</button></div>
+    <p class="small muted" style="margin-bottom:0">A video walk-through is quick proof of what a room held: open each cupboard and drawer and say out loud what's special as you film. Keep each one to a minute or two (about 100 MB). Boxes and shelves hold items; print a QR label, stick it on, and scanning it with your phone's camera shows what's inside.</p></div>
+    <div class="rooms">${cards.join('')}</div>`;
+}
+
 function filteredItems(){
   const q = F.q.trim().toLowerCase();
   return items.filter(it => {
     if (F.room && (it.room || '(no room)') !== F.room) return false;
     if (F.cat && (it.category || '(no category)') !== F.cat) return false;
+    if (F.box && it.box !== F.box) return false;
     if (F.show === 'need' && !needsDetails(it)) return false;
     if (F.show === 'nophoto' && (it.photos || []).length) return false;
     if (F.show === 'novalue' && num(it.value)) return false;
     if (F.show === 'noreceipt' && (it.docs || []).length) return false;
     if (F.show === 'over500' && itemValue(it) < 500) return false;
-    if (q && !FIELDS.some(k => String(it[k] || '').toLowerCase().includes(q))) return false;
+    if (q && !FIELDS.some(k => String(it[k] || '').toLowerCase().includes(q)) && !boxLabel(boxById(it.box)).toLowerCase().includes(q)) return false;
     return true;
   }).sort((a, b) => (a.room || '').localeCompare(b.room || '') || (a.name || '').localeCompare(b.name || ''));
 }
@@ -386,10 +491,11 @@ function viewItems(){
   const list = filteredItems();
   const opt = (arr, cur) => arr.map(x => `<option ${x === cur ? 'selected' : ''}>${esc(x)}</option>`).join('');
   const sum = list.reduce((a, it) => a + itemValue(it), 0);
+  const fb = F.box ? boxById(F.box) : null;
   return `<div class="card">
     <div class="filters">
-      <input id="fq" placeholder="Search name, serial, notes…" value="${esc(F.q)}">
-      <select id="froom"><option value="">All rooms</option>${opt([...S.rooms, '(no room)'], F.room)}</select>
+      <input id="fq" placeholder="Search name, serial, barcode, notes…" value="${esc(F.q)}">
+      <select id="froom"><option value="">All rooms</option>${opt([...allRooms(), '(no room)'], F.room)}</select>
       <select id="fcat"><option value="">All categories</option>${opt([...S.categories, '(no category)'], F.cat)}</select>
       <select id="fshow">
         <option value="">Everything</option>
@@ -400,6 +506,7 @@ function viewItems(){
         <option value="over500" ${F.show === 'over500' ? 'selected' : ''}>Worth $500 or more</option>
       </select>
     </div>
+    ${fb ? `<div class="row small" style="margin-bottom:.4rem"><span class="pill">📦 ${esc(boxLabel(fb))}</span><a href="#" data-act="clear-box">show all</a></div>` : ''}
     <div class="row small muted"><span class="grow">${list.length} of ${items.length} items · ${money(sum)}</span><button class="btn ghost sm" data-act="csv-export">Export CSV</button></div>
   </div>
   ${list.length ? `<div class="items">${list.map(itemCard).join('')}</div>` : `<div class="empty">${items.length ? 'Nothing matches those filters.' : 'No items yet. Tap <b>＋ Add item</b> or <b>📷 Quick add</b>.'}</div>`}`;
@@ -409,10 +516,11 @@ function itemCard(it){
   if (!num(it.value)) flags.push('<span class="pill warn">no value</span>');
   if (!(it.photos || []).length) flags.push('<span class="pill warn">no photo</span>');
   if ((it.docs || []).length) flags.push(`<span class="pill">${it.docs.length} doc${it.docs.length > 1 ? 's' : ''}</span>`);
+  const b = boxById(it.box);
   return `<div class="item" data-open="${it.id}">
     <div class="ph" data-photo="${(it.photos || [])[0] || ''}">${(it.photos || []).length ? '' : 'No photo'}</div>
     <div class="bd"><div class="nm">${esc(it.name || '(unnamed item)')}${qty(it) > 1 ? ` <span class="muted">×${qty(it)}</span>` : ''}</div>
-    <div class="small muted">${esc([it.room, it.spot].filter(Boolean).join(' · ') || 'No room')}</div>
+    <div class="small muted">${esc([it.room, b ? '📦 ' + b.name : '', it.spot].filter(Boolean).join(' · ') || 'No room')}</div>
     <div class="row"><span class="val grow">${num(it.value) ? money(itemValue(it)) : ''}</span></div>
     <div>${flags.join('')}</div></div></div>`;
 }
@@ -438,11 +546,14 @@ function openEditor(it, isNew){
     <div class="fgrid">
       ${fieldInput('name', 'Name *')}
       ${fieldInput('category', 'Category', 'select', S.categories)}
-      ${fieldInput('room', 'Room', 'select', S.rooms)}
+      ${fieldInput('room', 'Room', 'select', allRooms())}
+      <div><label class="f">Box or shelf</label><select data-k="box"><option value=""></option>${boxes().slice().sort((a, b) => boxLabel(a).localeCompare(boxLabel(b))).map(b => `<option value="${b.id}" ${b.id === editing.box ? 'selected' : ''}>${esc(boxLabel(b))}</option>`).join('')}</select></div>
       ${fieldInput('spot', 'Spot in the room', 'text', 'placeholder="e.g. Shelf 3, left closet"')}
     </div>
     <div style="margin-top:.7rem">${fieldInput('description', 'Description', 'textarea')}</div>
     <h3 style="margin-top:1rem">Identification</h3>
+    <div class="row" style="margin-bottom:.6rem"><div class="grow" style="min-width:180px">${fieldInput('barcode', 'Barcode / ISBN', 'text', 'inputmode="numeric" placeholder="scan, or type and press Look up"')}</div>
+      <button class="btn" data-act="ed-scan" style="align-self:flex-end">▥ Scan barcode</button><button class="btn ghost" data-act="ed-lookup" style="align-self:flex-end">Look up</button></div>
     <div class="fgrid">${fieldInput('make', 'Make / brand / author')}${fieldInput('model', 'Model / edition')}${fieldInput('serial', 'Serial number')}${fieldInput('quantity', 'Quantity', 'number', 'min="1" step="1"')}</div>
     <h3 style="margin-top:1rem">Value</h3>
     <div class="fgrid">
@@ -543,6 +654,139 @@ function plannerRemind(text){
   window.open(url.replace(/[?#].*$/, '') + '?sx=' + encodeURIComponent(text), '_blank', 'noopener');
 }
 
+/* ═══ SECOND DIALOG (scanner, video player) ═══ */
+function dlg2Open(title, body, foot){ $('#dlg2Title').textContent = title; $('#dlg2Body').innerHTML = body; $('#dlg2Foot').innerHTML = foot || ''; const d = $('#dlg2'); if (!d.open) d.showModal(); }
+async function dlg2Close(){ await stopScanner(); const v = $('#dlg2Body video'); if (v) v.pause(); const d = $('#dlg2'); if (d.open) d.close(); $('#dlg2Body').innerHTML = ''; }
+
+/* ═══ BARCODE / QR SCANNER ═══
+   Uses the same camera library as Tome & Table (html5-qrcode), loaded from
+   the web only when the scanner opens. Typing a number, or a USB barcode
+   gun, works without it.                                               */
+const SCAN_LIB = 'https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js';
+let scanner = null, scanMode = '', scanBusy = false;
+function loadScript(src){
+  return new Promise((res, rej) => {
+    if (window.Html5Qrcode) return res();
+    const s = document.createElement('script'); s.src = src; s.onload = () => res(); s.onerror = () => rej(new Error('Could not load ' + src)); document.head.appendChild(s);
+  });
+}
+function scanStatus(msg){ const el = $('#scanStatus'); if (el) el.innerHTML = msg; }
+async function openScanner(mode){
+  scanMode = mode; scanBusy = false;
+  const boxOpts = boxes().slice().sort((a, b) => boxLabel(a).localeCompare(boxLabel(b))).map(b => `<option value="${b.id}">${esc(boxLabel(b))}</option>`).join('');
+  dlg2Open(mode === 'box' ? 'Scan a box label' : 'Scan a barcode',
+    `<div id="reader"></div><p class="small muted" id="scanStatus">Starting the camera…</p>
+     ${mode === 'box' ? `<label class="f">Or pick the box</label><select id="scanPick"><option value=""></option>${boxOpts}</select>`
+       : `<label class="f">Or type the number (a USB barcode scanner types here too)</label><input id="scanManual" inputmode="numeric" placeholder="ISBN or UPC, then Enter">`}`,
+    mode === 'box' ? '' : '<button class="btn" data-act="scan-manual">Use this number</button>');
+  setTimeout(() => { const i = $('#scanManual'); if (i) i.focus(); }, 200);
+  try { await loadScript(SCAN_LIB); } catch (_) { scanStatus('The camera scanner needs an internet connection. You can still type the number below.'); return; }
+  if (!$('#dlg2').open) return;
+  try {
+    const Fm = window.Html5QrcodeSupportedFormats;
+    scanner = new window.Html5Qrcode('reader', { formatsToSupport: mode === 'box' ? [Fm.QR_CODE] : [Fm.EAN_13, Fm.EAN_8, Fm.UPC_A, Fm.UPC_E, Fm.CODE_128, Fm.QR_CODE], verbose:false });
+    await scanner.start({ facingMode:'environment' }, { fps:10, qrbox: mode === 'box' ? { width:220, height:220 } : { width:260, height:130 } }, code => onScan(code), () => {});
+    scanStatus(mode === 'box' ? 'Point the camera at the QR label.' : 'Point the camera at the barcode.');
+  } catch (e) { scanStatus('No camera available here. ' + (mode === 'box' ? 'Pick the box below.' : 'Type the number below.')); }
+}
+async function stopScanner(){ if (scanner) { const s = scanner; scanner = null; try { await s.stop(); s.clear(); } catch (_) {} } }
+async function onScan(code){
+  if (scanBusy || !code) return; scanBusy = true;
+  if (navigator.vibrate) navigator.vibrate(60);
+  const mode = scanMode; await dlg2Close();
+  if (mode === 'box') {
+    const m = /[?&]box=([a-z0-9]+)/i.exec(code); const b = m && boxById(m[1]);
+    if (b) openBox(b, false); else toast('That code is not one of your box labels');
+  } else {
+    const el = $('#dlgBody [data-k=barcode]'); if (el) el.value = code.trim();
+    await lookupBarcode(code.trim());
+  }
+  scanBusy = false;
+}
+const isISBN = c => /^(97[89]\d{10}|\d{9}[\dX])$/i.test(c);
+async function lookupBarcode(raw){
+  const code = String(raw || '').replace(/[^0-9Xx]/g, '').toUpperCase(); if (!code || !editing) return;
+  toast('Looking up ' + code + '…', 5000);
+  let rec = null;
+  try { rec = isISBN(code) ? await lookupISBN(code) : await lookupUPC(code); } catch (_) {}
+  if (!$('#dlg').open || !editing) return;
+  if (!rec) { toast('No match found online for ' + code + '. The number is saved; fill in the rest by hand.', 4500); return; }
+  readEditor();
+  const fill = (k, v) => { if (v && !String(editing[k] || '').trim()) { editing[k] = String(v); const el = $(`#dlgBody [data-k=${k}]`); if (el) el.value = editing[k]; } };
+  fill('name', rec.name); fill('make', rec.make); fill('model', rec.model); fill('description', rec.description);
+  if (rec.category && S.categories.includes(rec.category)) fill('category', rec.category);
+  toast('Filled in from ' + rec.source + '. Check it before saving.', 3500);
+}
+async function lookupISBN(isbn){
+  try {
+    const r = await fetch(`https://openlibrary.org/api/books?bibkeys=ISBN:${isbn}&format=json&jscmd=data`); const j = await r.json(); const d = j['ISBN:' + isbn];
+    if (d && d.title) return { source:'Open Library', name: d.title + (d.subtitle ? ': ' + d.subtitle : ''), make: (d.authors || []).map(a => a.name).join(', '),
+      model: [(d.publishers || [])[0]?.name, (d.publish_date || '').match(/\d{4}/)?.[0]].filter(Boolean).join(', '), category:'Books' };
+  } catch (_) {}
+  try {
+    const r = await fetch(`https://www.googleapis.com/books/v1/volumes?q=isbn:${isbn}`); const j = await r.json(); const v = j.items?.[0]?.volumeInfo;
+    if (v && v.title) return { source:'Google Books', name: v.title + (v.subtitle ? ': ' + v.subtitle : ''), make: (v.authors || []).join(', '),
+      model: [v.publisher, (v.publishedDate || '').slice(0, 4)].filter(Boolean).join(', '), category:'Books' };
+  } catch (_) {}
+  return null;
+}
+async function lookupUPC(upc){
+  // UPCitemdb's free lookup: about 100 look-ups a day, no account needed.
+  const r = await fetch('https://api.upcitemdb.com/prod/trial/lookup?upc=' + encodeURIComponent(upc));
+  if (!r.ok) return null; const j = await r.json(); const it = (j.items || [])[0]; if (!it || !it.title) return null;
+  return { source:'UPCitemdb', name: it.title, make: it.brand || '', model: it.model || '', description: it.description ? it.description.slice(0, 400) : '' };
+}
+
+/* ═══ BOXES: view, labels ═══ */
+let editingBox = null;
+function openBox(b, isNew){
+  editingBox = { ...b };
+  const inBox = items.filter(i => i.box === b.id).sort((x, y) => (x.name || '').localeCompare(y.name || ''));
+  const sum = inBox.reduce((a, i) => a + itemValue(i), 0);
+  dlgOpen(isNew ? 'New box or shelf' : '📦 ' + (b.name || 'Box'), `
+    <div class="fgrid">
+      <div><label class="f">Name *</label><input id="bxName" value="${esc(b.name)}" placeholder="e.g. Box 12, Shelf 3, Wargames tote"></div>
+      <div><label class="f">Room</label><select id="bxRoom">${allRooms().map(r => `<option ${r === b.room ? 'selected' : ''}>${esc(r)}</option>`).join('')}</select></div>
+      <div><label class="f">Where in the room</label><input id="bxSpot" value="${esc(b.spot || '')}" placeholder="e.g. under the stairs, top shelf"></div>
+    </div>
+    <div style="margin-top:.6rem"><label class="f">Notes</label><textarea id="bxNotes">${esc(b.notes || '')}</textarea></div>
+    ${isNew ? '' : `<h3 style="margin-top:1rem">Inside (${inBox.length} · ${money(sum)})</h3>
+      ${inBox.length ? `<table class="t">${inBox.map(i => `<tr><td><a href="#" data-open="${i.id}">${esc(i.name || '(unnamed)')}</a>${qty(i) > 1 ? ' ×' + qty(i) : ''}</td><td class="num">${num(i.value) ? money(itemValue(i)) : ''}</td></tr>`).join('')}</table>` : '<p class="muted small">Nothing recorded in this box yet.</p>'}`}`,
+    `<button class="btn gold" data-act="box-save">Save</button>${isNew ? '' : `<button class="btn" data-act="box-additem">＋ Add item to this box</button><button class="btn ghost" data-act="box-label">Print label</button><span class="grow"></span><button class="btn danger" data-act="box-delete">Delete box</button>`}`);
+}
+async function commitBox(){
+  const b = editingBox; b.name = $('#bxName').value.trim(); b.room = $('#bxRoom').value; b.spot = $('#bxSpot').value.trim(); b.notes = $('#bxNotes').value.trim();
+  if (!b.name) { toast('Give the box a name'); return null; }
+  if (!b.created) b.created = nowISO();
+  await saveBox(b); return b;
+}
+function qrSVG(text){ const q = qrcode(0, 'M'); q.addData(text); q.make(); return q.createSvgTag({ cellSize:4, margin:2, scalable:true }); }
+function printLabels(list){
+  if (!list.length) { toast('No boxes yet. Add one under a room first.'); return; }
+  const note = location.protocol === 'https:' ? '' : `<p class="small muted">Labels point to ${esc(APP_WEB)}, the web copy of this app.</p>`;
+  const html = `<div class="rep-page">${note}<div class="labels">${list.map(b => `<div class="label">${qrSVG(APP_URL + '?box=' + b.id)}<div><b>${esc(b.name)}</b>${esc(b.room || '')}${b.spot ? '<br>' + esc(b.spot) : ''}<br><span class="small muted">Scan with a phone camera to see what's inside. Home Inventory.</span></div></div>`).join('')}</div></div>`;
+  openReport('Box labels', html);
+}
+
+/* ═══ ROOM VIDEO WALK-THROUGHS ═══ */
+let videoRoom = '';
+function recordVideo(room){ videoRoom = room; $('#pickVideo').value = ''; $('#pickVideo').click(); }
+async function gotVideo(file){
+  if (!file) return;
+  if (file.size > 400 * 1048576 && !confirm(`This video is ${mb(file.size)}. Large videos make backups and phone syncing slow. Keep it anyway?\n\n(Tip: one or two minutes per room, or set the phone camera to 720p or 1080p.)`)) return;
+  toast('Saving video…');
+  await storeFile(file, '', 'video', videoRoom);
+  toast(`Walk-through saved for ${videoRoom}`); if (tab === 'rooms') render();
+}
+async function playVideo(id){
+  const m = fileMeta.get(id); if (!m) return;
+  if (!m.has && !confirm(`This video (${mb(m.size || 0)}) is in OneDrive and isn't on this device yet. Download it now?`)) return;
+  dlg2Open(`${m.room} walk-through, ${fmtWhen(m.created)}`, '<p class="small muted">Loading…</p>', `<span class="grow small muted">${mb(m.size || 0)}</span><button class="btn danger" data-act="video-delete" data-id="${id}">Delete video</button>`);
+  const u = await fileURL(id, false);
+  if (!$('#dlg2').open) return;
+  $('#dlg2Body').innerHTML = u ? `<video class="vid" controls playsinline src="${u}"></video>` : '<p>Could not load the video. If it was just recorded on another device, it may still be uploading to OneDrive.</p>';
+}
+
 /* ═══ REPORTS ═══ */
 function viewReports(){
   const o = S.owner || {};
@@ -598,6 +842,8 @@ async function reportInsurance(){
       ${Object.entries(T.byRoom).sort().map(([k, o]) => `<tr><td>${esc(k)}</td><td style="text-align:right">${o.n}</td><td style="text-align:right">${money(o.v)}</td></tr>`).join('')}</table>
     <h2 class="gold">By category</h2><table><tr><th>Category</th><th style="text-align:right">Items</th><th style="text-align:right">Value</th></tr>
       ${Object.entries(T.byCat).sort().map(([k, o]) => `<tr><td>${esc(k)}</td><td style="text-align:right">${o.n}</td><td style="text-align:right">${money(o.v)}</td></tr>`).join('')}</table>
+    ${coverageCard(true)}
+    ${(() => { const v = [...fileMeta.values()].filter(m => m.kind === 'video'); return v.length ? `<h2 class="gold">Video walk-throughs on file</h2><table><tr><th>Room</th><th>Recorded</th><th>File</th></tr>${v.sort((a, b) => (a.room || '').localeCompare(b.room || '')).map(m => `<tr><td>${esc(m.room)}</td><td>${esc(fmtWhen(m.created))}</td><td class="small">${esc(filePath(m))} (${mb(m.size || 0)})</td></tr>`).join('')}</table><p class="small">The videos are kept in the inventory's OneDrive folder and in every backup file, and can be provided on request.</p>` : ''; })()}
     ${repFoot()}</div>`;
   const byRoom = {}; for (const it of items) (byRoom[it.room || '(no room)'] = byRoom[it.room || '(no room)'] || []).push(it);
   for (const room of Object.keys(byRoom).sort()) {
@@ -605,14 +851,14 @@ async function reportInsurance(){
     let rows = '';
     for (const it of list) {
       const img = it.photos && it.photos[0] ? `<img class="rt" src="${await photoDataURL(it.photos[0], true)}">` : '<span class="muted small">no photo</span>';
-      rows += `<tr><td>${img}</td><td><b>${esc(it.name || '(unnamed)')}</b>${qty(it) > 1 ? ' ×' + qty(it) : ''}<br><span class="small">${esc([it.category, it.make, it.model].filter(Boolean).join(' · '))}</span>${it.description ? `<br><span class="small">${esc(it.description)}</span>` : ''}${it.spot ? `<br><span class="small muted">${esc(it.spot)}</span>` : ''}</td>
-        <td class="small">${esc(it.serial || '')}</td>
+      rows += `<tr><td>${img}</td><td><b>${esc(it.name || '(unnamed)')}</b>${qty(it) > 1 ? ' ×' + qty(it) : ''}<br><span class="small">${esc([it.category, it.make, it.model].filter(Boolean).join(' · '))}</span>${it.description ? `<br><span class="small">${esc(it.description)}</span>` : ''}${(it.spot || it.box) ? `<br><span class="small muted">${esc([boxById(it.box) ? boxById(it.box).name : '', it.spot].filter(Boolean).join(' · '))}</span>` : ''}</td>
+        <td class="small">${esc(it.serial || '')}${it.barcode ? '<br>' + esc(it.barcode) : ''}</td>
         <td class="small">${it.purchasePrice ? money(itemPaid(it)) : ''}${it.purchaseDate ? '<br>' + esc(it.purchaseDate) : ''}${it.purchaseFrom ? '<br>' + esc(it.purchaseFrom) : ''}</td>
         <td style="text-align:right"><b>${num(it.value) ? money(itemValue(it)) : '—'}</b></td>
         <td class="small">${esc(it.valueSource || '')}${it.valueDate ? '<br>' + esc(it.valueDate) : ''}${(it.docs || []).length ? `<br>${it.docs.length} document${it.docs.length > 1 ? 's' : ''} on file` : ''}</td></tr>`;
     }
     const sub = list.reduce((a, it) => a + itemValue(it), 0);
-    h += `<div class="rep-page pb"><h2>${esc(room)}</h2><table><tr><th style="width:78px">Photo</th><th>Item</th><th>Serial</th><th>Paid</th><th style="text-align:right">Value</th><th>Value source</th></tr>${rows}
+    h += `<div class="rep-page pb"><h2>${esc(room)}</h2><table><tr><th style="width:78px">Photo</th><th>Item</th><th>Serial / barcode</th><th>Paid</th><th style="text-align:right">Value</th><th>Value source</th></tr>${rows}
       <tr class="tot"><td colspan="4">${esc(room)} total</td><td style="text-align:right">${money(sub)}</td><td></td></tr></table>${repFoot()}</div>`;
   }
   if (incTome) {
@@ -687,10 +933,10 @@ async function importTome(file){
 }
 
 /* ═══ CSV ═══ */
-const CSV_COLS = [['name','Name'],['category','Category'],['room','Room'],['spot','Spot'],['description','Description'],['make','Make'],['model','Model'],['serial','Serial'],['quantity','Quantity'],['purchaseDate','Purchase date'],['purchasePrice','Price paid each'],['purchaseFrom','Bought from'],['value','Value each'],['valueDate','Value date'],['valueSource','Value source'],['beneficiary','Who gets it'],['notes','Notes']];
+const CSV_COLS = [['name','Name'],['category','Category'],['room','Room'],['spot','Spot'],['description','Description'],['make','Make'],['model','Model'],['serial','Serial'],['barcode','Barcode'],['quantity','Quantity'],['purchaseDate','Purchase date'],['purchasePrice','Price paid each'],['purchaseFrom','Bought from'],['value','Value each'],['valueDate','Value date'],['valueSource','Value source'],['beneficiary','Who gets it'],['notes','Notes']];
 const csvCell = v => { v = String(v ?? ''); return /[",\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
 function exportCSV(){
-  const rows = [CSV_COLS.map(c => c[1]).concat(['Photos','Documents'])].concat(filteredItems().map(it => CSV_COLS.map(c => it[c[0]]).concat([(it.photos || []).length, (it.docs || []).length])));
+  const rows = [CSV_COLS.map(c => c[1]).concat(['Box','Photos','Documents'])].concat(filteredItems().map(it => CSV_COLS.map(c => it[c[0]]).concat([boxLabel(boxById(it.box)), (it.photos || []).length, (it.docs || []).length])));
   download(`home-inventory-${today()}.csv`, '\ufeff' + rows.map(r => r.map(csvCell).join(',')).join('\r\n'), 'text/csv');
 }
 function parseCSV(text){
@@ -766,147 +1012,387 @@ async function readZip(blob){ // only store-method entries, as written by makeZi
   return out;
 }
 
-/* ═══ DATA SNAPSHOT (shared by backup and data folder) ═══ */
-function snapshotJSON(){
-  const settings = {}; for (const k of Object.keys(S)) if (!['folder','folderWritten','lastBackup'].includes(k)) settings[k] = S[k];
-  return JSON.stringify({ app:'home-inventory', format:1, version:APP_VERSION, saved:S.lastSaved || new Date().toISOString(), items, files:[...fileMeta.values()].map(m => ({ ...m, path:filePath(m) })), settings }, null, 1);
+/* ═══ DATA SNAPSHOT (backup files, the data folder and OneDrive all use it) ═══
+   format 2 adds boxes, tombstones (deleted ids) and per-setting change times,
+   so two devices' changes are combined item by item instead of the last save winning. */
+function snapshotObj(){
+  const settings = {}; for (const k of SYNCED) settings[k] = S[k];
+  return { app:'home-inventory', format:2, version:APP_VERSION, saved:nowISO(), items: items.map(i => ({ ...i })),
+    files: [...fileMeta.values()].map(m => { const o = { ...m, path:filePath(m) }; delete o.has; delete o.hasThumb; return o; }),
+    boxes: boxes().map(b => ({ ...b })), tomb: { ...(S.tomb || {}) }, setAt: { ...(S.setAt || {}) }, settings };
 }
-async function applySnapshot(j, getFile){ // getFile(path) -> Blob|null
+function normSnap(j){ // accept format 1 (v1.0–v1.1) as well
+  const st = j.settings || {};
+  return { items: j.items || [], files: j.files || [], boxes: j.boxes || st.boxes || [], tomb: j.tomb || st.tomb || {}, setAt: j.setAt || st.setAt || {}, settings: st };
+}
+const stamp = x => x.updated || x.created || '';
+function mergeSnap(a, b){ // a = this device, b = the shared copy
+  a = normSnap(a); b = normSnap(b);
+  const tomb = { ...a.tomb }; for (const [k, v] of Object.entries(b.tomb)) if (!tomb[k] || v > tomb[k]) tomb[k] = v;
+  const list = (A, B) => { const m = new Map(A.map(x => [x.id, x])); for (const y of B) { const x = m.get(y.id); if (!x || stamp(y) > stamp(x)) m.set(y.id, y); } return [...m.values()].filter(x => !(tomb[x.id] && tomb[x.id] >= stamp(x))); };
+  const settings = {}, setAt = { ...a.setAt };
+  for (const k of SYNCED) {
+    const ta = a.setAt[k] || '', tb = b.setAt[k] || '';
+    settings[k] = (ta > tb || b.settings[k] === undefined) ? a.settings[k] : b.settings[k];
+    if (tb > ta) setAt[k] = tb;
+  }
+  return { app:'home-inventory', format:2, version:APP_VERSION, items: list(a.items, b.items), files: list(a.files, b.files), boxes: list(a.boxes, b.boxes), tomb, setAt, settings };
+}
+const sameData = (x, y) => { const f = o => JSON.stringify({ ...normSnap(o), settings: SYNCED.map(k => (o.settings || {})[k]) }); return f(x) === f(y); };
+async function applyMerged(m){
+  const ids = new Set(m.items.map(i => i.id)); const local = new Map(items.map(i => [i.id, i]));
+  for (const i of items) if (!ids.has(i.id)) await dbDel('items', i.id);
+  for (const i of m.items) { const l = local.get(i.id); if (!l || stamp(l) !== stamp(i)) await dbPut('items', i); }
+  items = m.items;
+  const fids = new Set(m.files.map(f => f.id));
+  for (const [id] of fileMeta) if (!fids.has(id)) { await dbDel('files', id); fileMeta.delete(id); dropURLs(id); }
+  for (const f of m.files) if (!fileMeta.has(f.id)) {
+    const rec = { id:f.id, itemId:f.itemId || '', room:f.room || '', kind:f.kind, name:f.name, type:f.type, size:f.size || 0, created:f.created || '', blob:null, thumb:null };
+    await dbPut('files', rec); fileMeta.set(f.id, metaOf(rec));
+  }
+  S.boxes = m.boxes; S.tomb = m.tomb; S.setAt = m.setAt;
+  for (const k of ['boxes','tomb','setAt']) await dbPut('settings', { k, v:S[k] });
+  for (const k of SYNCED) if (m.settings[k] !== undefined && JSON.stringify(S[k]) !== JSON.stringify(m.settings[k])) { S[k] = m.settings[k]; await dbPut('settings', { k, v:S[k] }); }
+}
+async function applySnapshot(j, getFile){ // a full replace, used by Restore. getFile(path) -> Blob|null
   if (!j || j.app !== 'home-inventory') throw new Error('That is not a Home Inventory data file');
+  const n = normSnap(j);
   await dbClear('items'); await dbClear('files');
   for (const u of urlCache.values()) URL.revokeObjectURL(u); urlCache.clear();
   let missing = 0;
-  for (const m of j.files || []) {
-    const blob = await getFile(m.path); if (!blob) { missing++; continue; }
-    const b = new Blob([blob], { type:m.type });
-    let thumb = null; if (m.type.startsWith('image/')) { try { thumb = await shrink(b, 360, .72); } catch (_) {} }
-    await dbPut('files', { id:m.id, itemId:m.itemId, kind:m.kind, name:m.name, type:m.type, blob:b, thumb });
+  for (const m of n.files) {
+    const raw = await getFile(m.path || filePath(m)); const b = raw ? new Blob([raw], { type:m.type }) : null; if (!b) missing++;
+    let thumb = null; if (b && m.type.startsWith('image/')) { try { thumb = await shrink(b, 360, .72); } catch (_) {} }
+    await dbPut('files', { id:m.id, itemId:m.itemId || '', room:m.room || '', kind:m.kind, name:m.name, type:m.type, size:m.size || (b ? b.size : 0), created:m.created || nowISO(), blob:b, thumb });
   }
-  for (const it of j.items || []) await dbPut('items', it);
-  for (const [k, v] of Object.entries(j.settings || {})) await dbPut('settings', { k, v });
+  for (const it of n.items) await dbPut('items', it);
+  for (const k of SYNCED) if (n.settings[k] !== undefined) await dbPut('settings', { k, v:n.settings[k] });
+  await dbPut('settings', { k:'boxes', v:n.boxes }); await dbPut('settings', { k:'tomb', v:n.tomb }); await dbPut('settings', { k:'setAt', v:n.setAt });
+  await dbPut('settings', { k:'uploaded', v:[] });
   await loadAll();
   return missing;
 }
 
 /* ═══ BACKUP / RESTORE ═══ */
 async function makeBackup(){
-  toast('Building backup…');
-  const entries = [{ name:'inventory.json', data:snapshotJSON() }];
-  for (const m of fileMeta.values()) { const f = await dbGet('files', m.id); if (f && f.blob) entries.push({ name:filePath(m), data:f.blob }); }
+  toast('Building backup…', 8000);
+  const entries = [{ name:'inventory.json', data:JSON.stringify(snapshotObj(), null, 1) }];
+  let missing = 0;
+  for (const m of fileMeta.values()) {
+    const f = await dbGet('files', m.id); let b = f && f.blob;
+    if (!b && f) b = await fetchFullFile(f);
+    if (b) entries.push({ name:filePath(m), data:b }); else missing++;
+  }
   entries.push({ name:'Home-Inventory.html', data:APP_SOURCE });
   entries.push({ name:'READ ME FIRST.txt', data:
-`Home Inventory backup made ${fmtWhen(new Date().toISOString())}
-${items.length} items, ${fileMeta.size} photos and documents.
+`Home Inventory backup made ${fmtWhen(nowISO())}
+${items.length} items, ${fileMeta.size} photos, documents and videos.
 
 To open it on any computer, with or without internet:
 1. Unzip this file (right-click > Extract All).
 2. Open Home-Inventory.html in Microsoft Edge or Google Chrome.
 3. Choose "Setup & backup" > "Restore from a backup" and pick this same .zip file.
 
-The photos and receipts are also in the "files" folder and open on their own.
+The photos, receipts and videos are also in the "files" folder and open on their own.
 Made by ${APP_NAME} ${APP_VERSION}.` });
   const zip = await makeZip(entries);
   download(`Home-Inventory-backup-${today()}.zip`, zip);
-  await setSetting('lastBackup', new Date().toISOString());
-  toast(`Backup saved (${(zip.size / 1048576).toFixed(1)} MB). Copy it somewhere off-site.`); render();
+  S.lastBackup = nowISO(); await dbPut('settings', { k:'lastBackup', v:S.lastBackup });
+  toast(missing ? `Backup saved, but ${missing} files weren't on this device or in OneDrive. Make backups on a computer.` : `Backup saved (${mb(zip.size)}). Copy it somewhere off-site.`, 6000); render();
 }
 async function restoreBackup(file){
   let files; try { files = await readZip(file); } catch (e) { alert(e.message); return; }
   const raw = files.get('inventory.json'); if (!raw) { alert('No inventory.json in that zip. Is it a Home Inventory backup?'); return; }
   const j = JSON.parse(new TextDecoder().decode(raw));
-  if (!confirm(`Restore ${(j.items || []).length} items saved ${fmtWhen(j.saved)}?\n\nThis replaces everything in the inventory on this computer.`)) return;
+  if (!confirm(`Restore ${(j.items || []).length} items saved ${fmtWhen(j.saved)}?\n\nThis replaces everything in the inventory on this device.${backendKind() ? '\n\nThis device syncs with OneDrive: after restoring, newer changes already in OneDrive are combined back in.' : ''}`)) return;
   try {
-    const missing = await applySnapshot(j, p => files.has(p) ? new Blob([files.get(p)]) : null);
-    toast(missing ? `Restored, but ${missing} files were missing from the zip` : 'Restored'); scheduleFolderSave(true); render();
+    const missing = await applySnapshot(j, p => files.has(p) ? files.get(p) : null);
+    toast(missing ? `Restored, but ${missing} files were missing from the zip` : 'Restored'); scheduleSync(true); render();
   } catch (e) { alert('Restore failed: ' + e.message); }
 }
 
-/* ═══ DATA FOLDER (Edge / Chrome file access) ═══
-   The folder holds inventory.json and files/<id>.jpg|pdf. It is meant to
-   live in OneDrive. Last writer wins: edit on one computer at a time.    */
-const folder = { handle:null, name:'', state:'none', newerAt:'' }; // none | needs-permission | ok | newer
+/* ═══ SYNC: a OneDrive folder holding inventory.json + files/ ═══
+   A computer reaches it as a folder through Edge's file access; a phone
+   reaches the same folder through a Microsoft sign-in (as the planner does).
+   Each sync reads the shared copy, combines it with this device item by item
+   (the newer change to each item wins; deletions are remembered), and saves. */
+const sync = { state:'off', msg:'', at:'', busy:false, again:false, timer:null, progress:'' };
+const backendKind = () => S.syncKind || '';
+let folderH = null;
 const canFolder = () => 'showDirectoryPicker' in window;
+
+const FolderBackend = {
+  label: () => 'OneDrive folder' + (folderH ? ' “' + folderH.name + '”' : ''),
+  async readJSON(){ try { const f = await (await folderH.getFileHandle('inventory.json')).getFile(); return { data: JSON.parse(await f.text()), etag: f.lastModified }; } catch (e) { if (e.name === 'NotFoundError') return null; throw e; } },
+  async writeJSON(text, etag){
+    if (etag) { try { const f = await (await folderH.getFileHandle('inventory.json')).getFile(); if (f.lastModified !== etag) { const e = new Error('changed'); e.code = 'CONFLICT'; throw e; } } catch (e) { if (e.code === 'CONFLICT') throw e; } }
+    await writeTo(folderH, 'inventory.json', text);
+  },
+  async dir(create){ return await folderH.getDirectoryHandle('files', { create }); },
+  async getBlob(path){ try { return await (await (await this.dir(false)).getFileHandle(path.slice(6))).getFile(); } catch (_) { return null; } },
+  async putBlob(path, blob){ await writeTo(await this.dir(true), path.slice(6), blob); },
+  async remove(path){ try { await (await this.dir(false)).removeEntry(path.slice(6)); } catch (_) {} }
+};
+async function writeTo(dir, name, data){ const fh = await dir.getFileHandle(name, { create:true }); const w = await fh.createWritable(); await w.write(data); await w.close(); }
+
+/* ─── Microsoft sign-in (PKCE, no secret, nothing stored but on this device) ─── */
+const G_CFG = 'hi_graph_cfg', G_TOK = 'hi_graph_tok', G_PKCE = 'hi_graph_pkce';
+const G_SCOPES = 'Files.ReadWrite offline_access User.Read';
+const G_API = 'https://graph.microsoft.com/v1.0';
+const lsGet = k => { try { return JSON.parse(localStorage.getItem(k) || 'null') || null; } catch (_) { return null; } };
+const lsPut = (k, o) => { try { localStorage.setItem(k, JSON.stringify(o)); } catch (_) {} };
+const gCfg = () => lsGet(G_CFG) || { clientId:'', tenant:'common', path:'_Cabinets/_Claude/Home Inventory' };
+const gSaveCfg = patch => lsPut(G_CFG, { ...gCfg(), ...patch });
+const graphPossible = () => location.protocol === 'https:' || location.hostname === 'localhost';
+const gAuthority = () => 'https://login.microsoftonline.com/' + encodeURIComponent(gCfg().tenant || 'common') + '/oauth2/v2.0';
+const gRedirect = () => location.origin + location.pathname.replace(/index\.html?$/i, '');
+const b64url = bytes => { let s = ''; const a = new Uint8Array(bytes); for (let i = 0; i < a.length; i++) s += String.fromCharCode(a[i]); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+async function graphSignIn(silent){
+  const c = gCfg(); if (!c.clientId) { alert('Enter the sign-in ID first (Setup → Sync).'); return; }
+  if (!graphPossible()) { alert('Signing in to OneDrive needs the app opened from its web address:\n' + APP_WEB); return; }
+  const v = b64url(crypto.getRandomValues(new Uint8Array(48)));
+  const ch = b64url(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(v)));
+  const state = b64url(crypto.getRandomValues(new Uint8Array(16)));
+  lsPut(G_PKCE, { v, state, silent: !!silent, back: location.search.replace(/^\?/, '') });
+  const q = new URLSearchParams({ client_id:c.clientId, response_type:'code', redirect_uri:gRedirect(), response_mode:'fragment', scope:G_SCOPES, code_challenge:ch, code_challenge_method:'S256', state, prompt: silent ? 'none' : 'select_account' });
+  location.assign(gAuthority() + '/authorize?' + q);
+}
+function gStoreTokens(j, fresh){ const o = lsGet(G_TOK) || {}; lsPut(G_TOK, { at:j.access_token, exp: Date.now() + Math.max(60, (+j.expires_in || 3600) - 120) * 1000, rt: j.refresh_token || o.rt || '', since: fresh ? Date.now() : (o.since || Date.now()) }); }
+async function graphHandleRedirect(){ // → 'none' | 'ok' | 'silent-failed' | 'error:…'
+  const hp = new URLSearchParams(location.hash.replace(/^#/, ''));
+  const code = hp.get('code'), err = hp.get('error'), state = hp.get('state');
+  if (!code && !err) return 'none';
+  const pk = lsGet(G_PKCE); try { localStorage.removeItem(G_PKCE); } catch (_) {}
+  history.replaceState(null, '', location.pathname + (pk && pk.back ? '?' + pk.back : ''));
+  if (!pk || pk.state !== state) return 'error:The sign-in reply did not match. Please try again.';
+  if (err) return pk.silent ? 'silent-failed' : 'error:' + (hp.get('error_description') || err).split('\n')[0].slice(0, 200);
+  try {
+    const r = await fetch(gAuthority() + '/token', { method:'POST', headers:{ 'Content-Type':'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({ client_id:gCfg().clientId, grant_type:'authorization_code', code, redirect_uri:gRedirect(), code_verifier:pk.v, scope:G_SCOPES }) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || !j.access_token) return 'error:' + String(j.error_description || j.error || r.status).split('\n')[0].slice(0, 200);
+    gStoreTokens(j, true); return 'ok';
+  } catch (e) { return 'error:Could not reach Microsoft (' + (e.message || 'network') + ')'; }
+}
+async function graphToken(force){
+  const t = lsGet(G_TOK); if (!t) return null;
+  if (!force && t.at && Date.now() < t.exp) return t.at;
+  if (!t.rt) return null;
+  try {
+    const r = await fetch(gAuthority() + '/token', { method:'POST', headers:{ 'Content-Type':'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({ client_id:gCfg().clientId, grant_type:'refresh_token', refresh_token:t.rt, scope:G_SCOPES }) });
+    const j = await r.json().catch(() => ({}));
+    if (r.ok && j.access_token) { gStoreTokens(j); return j.access_token; }
+    if (r.status === 400 || r.status === 401) lsPut(G_TOK, { at:'', exp:0, rt:'' });
+    return null;
+  } catch (_) { return null; }
+}
+function graphSignOut(){ try { localStorage.removeItem(G_TOK); } catch (_) {} }
+async function gFetch(path, opts){
+  let tok = await graphToken(); const fail = () => { const e = new Error('Not signed in to OneDrive'); e.code = 'SIGNIN'; return e; };
+  if (!tok) throw fail();
+  const go = t => fetch(path.startsWith('http') ? path : G_API + path, { ...(opts || {}), headers:{ ...((opts && opts.headers) || {}), Authorization:'Bearer ' + t } });
+  let r = await go(tok);
+  if (r.status === 401) { tok = await graphToken(true); if (!tok) throw fail(); r = await go(tok); }
+  return r;
+}
+const gPath = rel => '/me/drive/root:/' + (gCfg().path || '').replace(/^\/+|\/+$/g, '').split('/').concat(rel.split('/')).filter(Boolean).map(encodeURIComponent).join('/');
+const GraphBackend = {
+  label: () => 'OneDrive (signed in)',
+  async meta(rel){ const r = await gFetch(gPath(rel) + '?select=id,eTag,size,@microsoft.graph.downloadUrl'); if (r.status === 404) return null; if (!r.ok) throw new Error('OneDrive read failed (' + r.status + ')'); return r.json(); },
+  async readJSON(){ const m = await this.meta('inventory.json'); if (!m) return null; const d = await fetch(m['@microsoft.graph.downloadUrl'], { cache:'no-store' }); if (!d.ok) throw new Error('OneDrive read failed (' + d.status + ')'); return { data: JSON.parse(await d.text()), etag: m.eTag }; },
+  async writeJSON(text, etag){
+    const h = { 'Content-Type':'application/json' }; if (etag) h['If-Match'] = etag;
+    const r = await gFetch(gPath('inventory.json') + ':/content', { method:'PUT', headers:h, body:text });
+    if (r.status === 412) { const e = new Error('changed'); e.code = 'CONFLICT'; throw e; }
+    if (!r.ok) throw new Error('OneDrive did not accept the save (' + r.status + ')');
+  },
+  async getBlob(path){ const m = await this.meta(path); if (!m) return null; const d = await fetch(m['@microsoft.graph.downloadUrl']); return d.ok ? await d.blob() : null; },
+  async putBlob(path, blob){
+    if (blob.size <= 4 * 1048576) { const r = await gFetch(gPath(path) + ':/content', { method:'PUT', headers:{ 'Content-Type': blob.type || 'application/octet-stream' }, body:blob }); if (!r.ok) throw new Error('Upload failed (' + r.status + ')'); return; }
+    const s = await gFetch(gPath(path) + ':/createUploadSession', { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify({ item:{ '@microsoft.graph.conflictBehavior':'replace' } }) });
+    if (!s.ok) throw new Error('Upload failed (' + s.status + ')');
+    const url = (await s.json()).uploadUrl; const CH = 32 * 327680; // 10 MiB, a multiple of 320 KiB as OneDrive requires
+    for (let i = 0; i < blob.size; i += CH) {
+      const end = Math.min(blob.size, i + CH);
+      const r = await fetch(url, { method:'PUT', headers:{ 'Content-Range': `bytes ${i}-${end - 1}/${blob.size}` }, body: blob.slice(i, end) });
+      if (!r.ok && r.status !== 202) throw new Error('Upload failed (' + r.status + ')');
+      sync.progress = `uploading ${mb(end)} of ${mb(blob.size)}`; renderSyncPill();
+    }
+  },
+  async remove(path){ try { await gFetch(gPath(path), { method:'DELETE' }); } catch (_) {} }
+};
+function backend(){
+  if (backendKind() === 'folder' && folderH && sync.state !== 'needs-permission') return FolderBackend;
+  if (backendKind() === 'onedrive' && (lsGet(G_TOK) || {}).rt) return GraphBackend;
+  return null;
+}
+const fullCopies = () => backendKind() === 'folder' || !!S.fullCopies;
+
+function scheduleSync(soon){ if (!backend()) return; clearTimeout(sync.timer); sync.timer = setTimeout(syncNow, soon ? 50 : 2000); }
+async function syncNow(){
+  const B = backend(); if (!B) return;
+  if (sync.busy) { sync.again = true; return; }
+  sync.busy = true; sync.state = 'syncing'; sync.progress = ''; renderSyncPill();
+  try {
+    // 1. Files made on this device go up first, so the list never points at a missing file.
+    const up = new Set(S.uploaded || []); const todo = [...fileMeta.values()].filter(m => m.has && !up.has(m.id));
+    let n = 0;
+    for (const m of todo) {
+      const f = await dbGet('files', m.id); if (!f || !f.blob) continue;
+      sync.progress = `uploading ${++n} of ${todo.length}`; renderSyncPill();
+      await B.putBlob(filePath(m), f.blob); if (f.thumb) await B.putBlob(thumbPath(m), f.thumb);
+      up.add(m.id); S.uploaded = [...up]; await dbPut('settings', { k:'uploaded', v:S.uploaded });
+    }
+    // 2. Combine with the shared copy and save it back (retry if another device saved in between).
+    for (let attempt = 0; attempt < 4; attempt++) {
+      const remote = await B.readJSON();
+      const local = snapshotObj();
+      const merged = remote ? mergeSnap(local, remote.data) : local;
+      if (!sameData(local, merged)) sync.changed = true;
+      await applyMerged(merged);
+      if (!remote || !sameData(remote.data, merged)) {
+        merged.saved = nowISO();
+        try { await B.writeJSON(JSON.stringify(merged, null, 1), remote && remote.etag); }
+        catch (e) { if (e.code === 'CONFLICT') continue; throw e; }
+      }
+      break;
+    }
+    // 3. Remove files deleted here from the shared folder.
+    const rq = S.removeQ || []; while (rq.length) { await B.remove(rq[0]); rq.shift(); await dbPut('settings', { k:'removeQ', v:rq }); }
+    // 4. Bring down what this device is missing: thumbnails always, full files on computers.
+    const need = [...fileMeta.values()].filter(m => (!m.has && fullCopies() && m.kind !== 'video') || (!m.hasThumb && m.type.startsWith('image/')));
+    let d = 0;
+    for (const m of need) {
+      sync.progress = `downloading ${++d} of ${need.length}`; renderSyncPill();
+      const f = await dbGet('files', m.id); if (!f) continue;
+      if (!f.blob && fullCopies() && m.kind !== 'video') { const b = await B.getBlob(filePath(m)); if (b) f.blob = new Blob([b], { type:m.type }); }
+      if (!f.thumb && m.type.startsWith('image/')) { const t = await B.getBlob(thumbPath(m)); if (t) f.thumb = new Blob([t], { type:'image/jpeg' }); else if (f.blob) { try { f.thumb = await shrink(f.blob, 360, .72); } catch (_) {} } }
+      await dbPut('files', f); fileMeta.set(m.id, metaOf(f)); if (f.blob) up.add(m.id);
+    }
+    S.uploaded = [...up]; await dbPut('settings', { k:'uploaded', v:S.uploaded });
+    sync.state = 'ok'; sync.at = nowISO(); sync.msg = '';
+  } catch (e) {
+    console.warn('sync', e);
+    if (e.code === 'SIGNIN') { sync.state = 'needs-signin'; sync.msg = 'Sign in to OneDrive again'; }
+    else if (e.name === 'NotAllowedError' || e.name === 'SecurityError') { sync.state = 'needs-permission'; sync.msg = 'Reconnect the folder'; }
+    else { sync.state = 'error'; sync.msg = e.message || String(e); }
+  } finally {
+    sync.busy = false; sync.progress = '';
+    const typing = document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
+    if ((sync.changed || sync.state !== 'ok') && !typing && !$('#dlg').open && !document.body.classList.contains('reporting')) render(); else renderSyncPill();
+    sync.changed = false;
+    if (sync.again) { sync.again = false; scheduleSync(true); }
+  }
+}
+async function fetchFullFile(f){
+  const B = backend(); if (!B || !f) return null;
+  try {
+    const b = await B.getBlob(filePath(f)); if (!b) return null;
+    f.blob = new Blob([b], { type:f.type }); await dbPut('files', f); fileMeta.set(f.id, metaOf(f));
+    const up = new Set(S.uploaded || []); up.add(f.id); S.uploaded = [...up]; dbPut('settings', { k:'uploaded', v:S.uploaded });
+    return f.blob;
+  } catch (_) { return null; }
+}
+function renderSyncPill(){
+  const p = $('#syncPill'); if (!p) return;
+  if (!backendKind()) { p.classList.add('hidden'); return; }
+  p.classList.remove('hidden');
+  p.textContent = sync.state === 'syncing' ? '⟳ ' + (sync.progress || 'syncing…')
+    : sync.state === 'ok' ? '☁ synced ' + new Date(sync.at).toLocaleTimeString('en-CA', { hour:'numeric', minute:'2-digit' })
+    : sync.state === 'needs-signin' ? '☁ sign in' : sync.state === 'needs-permission' ? '☁ reconnect' : sync.state === 'error' ? '☁ sync problem' : '☁';
+  p.title = sync.msg || 'Sync now';
+}
+function syncBanner(){
+  if (!backendKind()) return '';
+  if (sync.state === 'needs-permission') return `<div class="banner"><div class="grow">Your OneDrive folder needs a click to reconnect (Edge asks after each restart).</div><button class="btn" data-act="folder-reconnect">Reconnect folder</button></div>`;
+  if (sync.state === 'needs-signin') return `<div class="banner"><div class="grow">Sign in to OneDrive to sync this device.</div><button class="btn" data-act="g-signin">Sign in</button></div>`;
+  if (sync.state === 'error') return `<div class="banner warn"><div class="grow"><b>Sync problem:</b> ${esc(sync.msg)}</div><button class="btn ghost" data-act="sync-now">Try again</button></div>`;
+  return '';
+}
 async function folderInit(){
-  const h = S.folder; if (!h || !canFolder()) return;
-  folder.handle = h; folder.name = h.name;
-  const p = await h.queryPermission({ mode:'readwrite' }).catch(() => 'denied');
-  folder.state = p === 'granted' ? 'ok' : 'needs-permission';
-  if (folder.state === 'ok') await folderCheckNewer();
+  if (backendKind() !== 'folder' || !S.folder || !canFolder()) return;
+  folderH = S.folder;
+  const p = await folderH.queryPermission({ mode:'readwrite' }).catch(() => 'denied');
+  sync.state = p === 'granted' ? 'idle' : 'needs-permission';
 }
 async function folderConnect(){
-  if (!canFolder()) { alert('Connecting a data folder needs Microsoft Edge or Google Chrome on a computer.'); return; }
+  if (!canFolder()) { alert('Connecting a folder needs Microsoft Edge or Google Chrome on a computer. On a phone, use the OneDrive sign-in instead.'); return; }
   let h; try { h = await window.showDirectoryPicker({ id:'home-inventory', mode:'readwrite' }); } catch (_) { return; }
-  folder.handle = h; folder.name = h.name; folder.state = 'ok';
-  await setSetting('folder', h); await setSetting('folderWritten', []);
-  const remote = await folderReadJSON();
-  if (remote && (remote.items || []).length && (!items.length || confirm(`This folder already holds an inventory with ${remote.items.length} items (saved ${fmtWhen(remote.saved)}).\n\nOK = load it onto this computer.\nCancel = replace it with this computer's inventory.`))) await folderLoad(remote);
-  else await folderSaveNow();
-  render();
+  folderH = h; S.folder = h; S.syncKind = 'folder'; S.uploaded = []; sync.state = 'idle';
+  for (const k of ['folder','syncKind','uploaded']) await dbPut('settings', { k, v:S[k] });
+  toast('Connected. Combining with what is already in the folder…'); await syncNow();
 }
 async function folderReconnect(){
-  if (!folder.handle) return;
-  const p = await folder.handle.requestPermission({ mode:'readwrite' }).catch(() => 'denied');
-  folder.state = p === 'granted' ? 'ok' : 'needs-permission';
-  if (folder.state === 'ok') { await folderCheckNewer(); if (folder.state === 'ok') await folderSaveNow(); }
-  render();
+  if (!folderH) return;
+  const p = await folderH.requestPermission({ mode:'readwrite' }).catch(() => 'denied');
+  sync.state = p === 'granted' ? 'idle' : 'needs-permission';
+  if (p === 'granted') await syncNow(); else render();
 }
-async function folderDisconnect(){ folder.handle = null; folder.state = 'none'; folder.name = ''; await dbDel('settings', 'folder'); delete S.folder; render(); }
-async function folderReadJSON(){
-  try { const fh = await folder.handle.getFileHandle('inventory.json'); return JSON.parse(await (await fh.getFile()).text()); } catch (_) { return null; }
+async function syncOff(){
+  folderH = null; S.syncKind = ''; sync.state = 'off'; await dbPut('settings', { k:'syncKind', v:'' }); await dbDel('settings', 'folder'); delete S.folder; render();
 }
-async function folderCheckNewer(){
-  const r = await folderReadJSON();
-  if (r && r.saved && (!S.lastSaved || r.saved > S.lastSaved)) { folder.state = 'newer'; folder.newerAt = r.saved; }
+async function graphUse(){
+  S.syncKind = 'onedrive'; S.uploaded = []; await dbPut('settings', { k:'syncKind', v:'onedrive' }); await dbPut('settings', { k:'uploaded', v:[] });
+  await graphSignIn(false);
 }
-async function folderLoad(remote){
-  remote = remote || await folderReadJSON(); if (!remote) { toast('No inventory.json in the folder'); return; }
-  const dir = await folder.handle.getDirectoryHandle('files', { create:true });
-  const missing = await applySnapshot(remote, async p => { try { return await (await (await dir.getFileHandle(p.replace(/^files\//, ''))).getFile()); } catch (_) { return null; } });
-  S.lastSaved = remote.saved; await dbPut('settings', { k:'lastSaved', v:remote.saved });
-  await setSetting('folderWritten', [...fileMeta.keys()]);
-  folder.state = 'ok'; toast(missing ? `Loaded; ${missing} photos are still syncing in OneDrive` : 'Loaded from the data folder'); render();
-}
-let folderTimer = null, folderBusy = false;
-function scheduleFolderSave(soon){ if (folder.state !== 'ok') return; clearTimeout(folderTimer); folderTimer = setTimeout(folderSaveNow, soon ? 50 : 1500); }
-async function folderSaveNow(){
-  if (folder.state !== 'ok' || folderBusy) return; folderBusy = true;
+function setupLink(){ const c = gCfg(); return APP_URL + '#hisetup=' + b64url(new TextEncoder().encode(JSON.stringify({ c:c.clientId, t:c.tenant, p:c.path }))); }
+function readSetupLink(){
+  const m = /[#&]hisetup=([A-Za-z0-9_\-]+)/.exec(location.hash); if (!m) return false;
   try {
-    const written = new Set(S.folderWritten || []);
-    const dir = await folder.handle.getDirectoryHandle('files', { create:true });
-    for (const m of fileMeta.values()) if (!written.has(m.id)) { const f = await dbGet('files', m.id); if (f) { await writeTo(dir, filePath(m).slice(6), f.blob); written.add(m.id); } }
-    await writeTo(folder.handle, 'inventory.json', snapshotJSON());
-    S.folderWritten = [...written]; await dbPut('settings', { k:'folderWritten', v:S.folderWritten });
-  } catch (e) { console.warn(e); folder.state = 'needs-permission'; render(); }
-  finally { folderBusy = false; }
+    const o = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(m[1].replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0))));
+    if (/^[0-9a-f-]{36}$/i.test(o.c || '')) gSaveCfg({ clientId:o.c, tenant:o.t || 'common', path:o.p || '' });
+  } catch (_) {}
+  history.replaceState(null, '', location.pathname + location.search);
+  return true;
 }
-async function writeTo(dir, name, data){ const fh = await dir.getFileHandle(name, { create:true }); const w = await fh.createWritable(); await w.write(data); await w.close(); }
-function folderWriteFile(){ scheduleFolderSave(); }
-async function folderRemoveFile(id){
-  if (folder.state !== 'ok') return;
-  const m = [...(S.folderWritten || [])].includes(id); if (!m) return;
-  try { const dir = await folder.handle.getDirectoryHandle('files'); for await (const [n] of dir.entries()) if (n.startsWith(id + '.')) await dir.removeEntry(n); } catch (_) {}
-  S.folderWritten = S.folderWritten.filter(x => x !== id); dbPut('settings', { k:'folderWritten', v:S.folderWritten });
-}
+function fillSetupQR(){ const el = $('#setupQR'); if (el && gCfg().clientId) el.innerHTML = qrSVG(setupLink()); }
 
 /* ═══ SETUP VIEW ═══ */
+function syncCard(){
+  const k = backendKind(), c = gCfg();
+  const status = !k ? 'Not syncing: everything stays on this device until you make a backup.'
+    : `${k === 'folder' ? esc(FolderBackend.label()) : 'OneDrive sign-in'} · ${sync.state === 'ok' ? 'last synced ' + esc(fmtWhen(sync.at)) : esc(sync.msg || sync.state)}`;
+  return `<div class="card"><h2>Sync between your computers and phone</h2>
+    <p>All devices share one OneDrive folder, for example <i>OneDrive\\_Cabinets\\_Claude\\Home Inventory</i>, holding <i>inventory.json</i> and a <i>files</i> folder. Changes are combined item by item, so a photo taken on the phone and an edit on the computer both survive. If the same item is changed on two devices at once, the later change to that item wins.</p>
+    <p class="small"><span class="pill">${status}</span> ${k ? '<button class="btn ghost sm" data-act="sync-now">Sync now</button> <button class="btn ghost sm" data-act="sync-off">Stop syncing on this device</button>' : ''}</p>
+    <div class="fgrid">
+      <div class="card cream"><h3>On a computer (Edge)</h3>
+        <p class="small">Pick the Home Inventory folder inside your OneDrive folder on this computer.</p>
+        ${canFolder() ? `<button class="btn" data-act="folder-connect">${k === 'folder' ? 'Choose a different folder…' : 'Connect the OneDrive folder…'}</button>${sync.state === 'needs-permission' ? ' <button class="btn gold" data-act="folder-reconnect">Reconnect</button>' : ''}`
+          : '<p class="small muted">Not available in this browser. Use the sign-in on the right.</p>'}</div>
+      <div class="card cream"><h3>On the phone (Microsoft sign-in)</h3>
+        <p class="small">Uses the same Microsoft app registration as your planner. Once, in the Azure portal, open that registration → <b>Authentication</b> → <b>Single-page application</b> and add this redirect address: <code>${esc(APP_WEB)}</code></p>
+        <label class="f">Sign-in ID (Application / client ID)</label><input data-g="clientId" value="${esc(c.clientId)}" placeholder="the same ID your planner uses">
+        <label class="f" style="margin-top:.4rem">Folder in OneDrive</label><input data-g="path" value="${esc(c.path)}">
+        <label class="f" style="margin-top:.4rem">Tenant</label><input data-g="tenant" value="${esc(c.tenant || 'common')}">
+        <div class="row" style="margin-top:.6rem">${graphPossible() ? `<button class="btn" data-act="g-use">${k === 'onedrive' ? 'Sign in again' : 'Use OneDrive sign-in on this device'}</button>` : `<span class="small muted">Signing in works from the web address, ${esc(APP_WEB)}</span>`}
+          ${k === 'onedrive' ? '<button class="btn ghost sm" data-act="g-signout">Sign out</button>' : ''}</div>
+        ${k === 'onedrive' ? `<label class="row small" style="margin-top:.5rem"><input type="checkbox" id="fullCopies" ${S.fullCopies ? 'checked' : ''} style="width:auto"> Keep full-size photos on this device (otherwise thumbnails, and the full photo when you open it)</label>` : ''}
+        ${c.clientId ? `<details style="margin-top:.6rem"><summary class="small">Set-up code for the phone</summary><p class="small">On the computer, open this. On the phone, point the camera at the code: the app opens with the sign-in ID and folder filled in.</p><div id="setupQR" style="width:200px"></div></details>` : ''}
+      </div>
+    </div></div>`;
+}
+function coverageEditor(){
+  const C = S.coverage || { contents:'', subs:[] }; const cats = [...S.categories, TOME_CAT];
+  return `<div class="card"><h2>Your coverage</h2><p class="small muted">From your policy's declarations page. The home screen compares your recorded values with these limits.</p>
+    <div class="fgrid"><div><label class="f">Contents (personal property) limit, $</label><input type="number" min="0" data-cov="contents" value="${esc(C.contents || '')}"></div></div>
+    <h3 style="margin-top:.8rem">Special limits (sub-limits)</h3><p class="small muted">Many policies cap jewellery, collectibles, electronics, art, or business property. Match each limit to a category.</p>
+    <table class="t">${(C.subs || []).map((x, i) => `<tr><td><select data-sub="${i}" data-f="cat"><option value=""></option>${cats.map(c => `<option ${c === x.cat ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></td>
+      <td style="width:150px"><input type="number" min="0" placeholder="limit $" data-sub="${i}" data-f="limit" value="${esc(x.limit || '')}"></td>
+      <td><input placeholder="note, e.g. per item / theft only" data-sub="${i}" data-f="note" value="${esc(x.note || '')}"></td>
+      <td><button class="btn danger sm" data-act="cov-rm" data-i="${i}">×</button></td></tr>`).join('')}</table>
+    <button class="btn ghost sm" data-act="cov-add" style="margin-top:.4rem">＋ Add a sub-limit</button></div>`;
+}
 function viewSetup(){
   const o = S.owner || {}, e = S.estate || {}, L = S.links || {};
-  const fstate = { none:'Not connected', ok:'Connected and saving', 'needs-permission':'Needs a click to reconnect', newer:'Has newer changes from another computer' }[folder.state];
-  return `${folderBanner()}
+  return `${syncBanner()}
   <div class="card"><h2>Backup &amp; restore</h2>
-    <p>A backup is one <b>.zip</b> file with every item, photo and receipt, plus a copy of this app, so it opens on any computer without internet. Keep one copy off-site: a USB stick elsewhere, a family member's computer.</p>
+    <p>A backup is one <b>.zip</b> file with every item, photo, receipt and video, plus a copy of this app, so it opens on any computer without internet. Keep one copy off-site: a USB stick elsewhere, a family member's computer.</p>
     <div class="row"><button class="btn gold" data-act="backup">Make a backup now</button><button class="btn ghost" data-act="restore">Restore from a backup…</button>
-    <span class="muted small">Last backup: ${S.lastBackup ? esc(fmtWhen(S.lastBackup)) : 'never'}</span></div>
+    <span class="muted small">Last backup on this device: ${S.lastBackup ? esc(fmtWhen(S.lastBackup)) : 'never'}</span></div>
   </div>
-  <div class="card"><h2>Data folder (OneDrive)</h2>
-    <p>Connect a folder, for example <i>OneDrive\\_Cabinets\\_Claude\\Home Inventory</i>, and every change is saved there as <i>inventory.json</i> plus a <i>files</i> folder of photos. Your other computers connect to the same folder. One computer editing at a time: the last one to save wins.</p>
-    ${canFolder() ? `<div class="row"><span class="pill">${esc(fstate)}${folder.name ? ': ' + esc(folder.name) : ''}</span>
-      ${folder.state === 'none' ? '<button class="btn" data-act="folder-connect">Connect a data folder…</button>' : ''}
-      ${folder.state === 'needs-permission' ? '<button class="btn" data-act="folder-reconnect">Reconnect</button>' : ''}
-      ${folder.state === 'ok' ? '<button class="btn ghost sm" data-act="folder-load">Load from folder now</button>' : ''}
-      ${folder.state !== 'none' ? '<button class="btn ghost sm" data-act="folder-disconnect">Disconnect</button>' : ''}</div>`
-      : '<p class="small muted">This browser cannot connect folders (phones and Firefox). Items stay on this device; use backups to move them.</p>'}
-  </div>
+  ${syncCard()}
   <div class="card"><h2>You and your insurance</h2><p class="small muted">Printed on the cover page of each report.</p>
     <div class="fgrid">
       ${setIn('owner.name', 'Your name', o.name)}${setIn('owner.phone', 'Phone', o.phone)}
@@ -914,6 +1400,7 @@ function viewSetup(){
       ${setIn('owner.agent', 'Agent or broker', o.agent)}
     </div><div style="margin-top:.6rem"><label class="f">Address</label><textarea data-set="owner.address">${esc(o.address)}</textarea></div>
   </div>
+  ${coverageEditor()}
   <div class="card"><h2>For the family</h2><p class="small muted">Printed in the estate report.</p>
     <label class="f">A letter to your family</label><textarea data-set="estate.letter" style="min-height:120px" placeholder="What you want them to know about the house, the collections, what matters to you.">${esc(e.letter)}</textarea>
     <label class="f" style="margin-top:.6rem">Where the backups are kept</label><textarea data-set="estate.backupWhere" placeholder="e.g. USB stick in the safe deposit box; copy on Sarah's computer; OneDrive folder _Cabinets\\_Claude\\Home Inventory">${esc(e.backupWhere)}</textarea>
@@ -929,48 +1416,75 @@ function viewSetup(){
     <div class="row"><button class="btn ghost" data-act="tome-import">Import Tome &amp; Table backup…</button>${S.tome ? `<span class="small muted">Last imported ${esc(fmtWhen(S.tome.imported))}</span>` : ''}</div>
   </div>
   <div class="card"><h2>Spreadsheet (CSV)</h2><div class="row"><button class="btn ghost" data-act="csv-export">Export all items to CSV</button><button class="btn ghost" data-act="csv-import">Import items from CSV…</button></div>
-    <p class="small muted">CSV carries the text fields only; photos and receipts travel in backups.</p></div>`;
+    <p class="small muted">CSV carries the text fields only; photos, receipts and videos travel in backups.</p></div>`;
 }
 function setIn(path, label, v){ return `<div><label class="f">${esc(label)}</label><input data-set="${path}" value="${esc(v || '')}"></div>`; }
 async function saveSetField(el){
   const [grp, key] = el.dataset.set.split('.'); const obj = { ...(S[grp] || {}) }; obj[key] = el.value.trim();
   await setSetting(grp, obj); if (grp === 'links') renderLinks();
 }
+async function saveCoverage(mut){ const C = JSON.parse(JSON.stringify(S.coverage || { contents:'', subs:[] })); C.subs = C.subs || []; mut(C); await setSetting('coverage', C); }
 
 /* ═══ EVENTS ═══ */
 document.addEventListener('click', async ev => {
   const t = ev.target;
   const tb = t.closest('#tabs button'); if (tb) { setTab(tb.dataset.tab); return; }
+  if (t.closest('[data-close2]')) { await dlg2Close(); return; }
   if (t.closest('[data-close]')) { await cancelEditor(); return; }
-  const flt = t.closest('[data-filter]'); if (flt) { ev.preventDefault(); F.room = ''; F.cat = ''; F.show = ''; F[flt.dataset.filter] = flt.dataset.val; setTab('items'); return; }
+  const gt = t.closest('[data-gotab]'); if (gt) { ev.preventDefault(); setTab(gt.dataset.gotab); return; }
+  const flt = t.closest('[data-filter]'); if (flt) { ev.preventDefault(); F.room = ''; F.cat = ''; F.show = ''; F.box = ''; F[flt.dataset.filter] = flt.dataset.val; setTab('items'); return; }
+  const bx = t.closest('[data-box]'); if (bx) { const b = boxById(bx.dataset.box); if (b) openBox(b, false); return; }
+  const vd = t.closest('[data-video]'); if (vd) { playVideo(vd.dataset.video); return; }
   const rmP = t.closest('[data-rmphoto]'); if (rmP) { ev.stopPropagation(); const id = rmP.dataset.rmphoto; editing.photos = editing.photos.filter(x => x !== id); (editing._removed = editing._removed || []).push(id); renderEdPhotos(); return; }
   const rmD = t.closest('[data-rmdoc]'); if (rmD) { ev.stopPropagation(); const id = rmD.dataset.rmdoc; editing.docs = editing.docs.filter(x => x !== id); (editing._removed = editing._removed || []).push(id); renderEdDocs(); return; }
   const vw = t.closest('[data-view]'); if (vw) { viewFile(vw.dataset.view); return; }
-  const op = t.closest('[data-open]'); if (op) { const it = items.find(x => x.id === op.dataset.open); if (it) openEditor(it, false); return; }
+  const op = t.closest('[data-open]'); if (op) { ev.preventDefault(); const it = items.find(x => x.id === op.dataset.open); if (it) openEditor(it, false); return; }
   const a = t.closest('[data-act]'); if (!a) return;
   ev.preventDefault();
   switch (a.dataset.act) {
-    case 'show-need': F.room = F.cat = F.q = ''; F.show = 'need'; setTab('items'); break;
+    case 'show-need': F.room = F.cat = F.q = F.box = ''; F.show = 'need'; setTab('items'); break;
+    case 'clear-box': F.box = ''; render(); break;
     case 'ed-camera': quickPending = false; $('#pickPhoto').value = ''; $('#pickPhoto').click(); break;
     case 'ed-photofiles': $('#pickPhotoMulti').value = ''; $('#pickPhotoMulti').click(); break;
     case 'ed-doc': $('#pickDoc').value = ''; $('#pickDoc').click(); break;
+    case 'ed-scan': openScanner('item'); break;
+    case 'ed-lookup': { const v = ($('#dlgBody [data-k=barcode]') || {}).value; if (v) lookupBarcode(v); else toast('Type or scan a barcode first'); break; }
+    case 'scan-manual': { const v = ($('#scanManual') || {}).value; if (v) onScan(v.trim()); break; }
     case 'ed-save': if (await commitEditor()) { dlgClose(); toast('Saved'); render(); } break;
-    case 'ed-saveadd': if (await commitEditor()) { const room = editing.room, cat = editing.category; toast('Saved'); render(); const n = blankItem(); n.room = room; n.category = cat; openEditor(n, true); } break;
+    case 'ed-saveadd': if (await commitEditor()) { const room = editing.room, cat = editing.category, box = editing.box; toast('Saved'); render(); const n = blankItem(); n.room = room; n.category = cat; n.box = box; openEditor(n, true); } break;
     case 'ed-delete': if (confirm('Delete this item and its photos and receipts?')) { await deleteItem(items.find(x => x.id === editing.id)); dlgClose(); toast('Deleted'); render(); } break;
     case 'ed-remind': readEditor(); plannerRemind(`Home inventory: ${editing.name || 'item'}${editing.room ? ' (' + editing.room + ')' : ''}: `); break;
     case 'qa-save': await quickSave(); dlgClose(); toast('Saved'); render(); break;
     case 'qa-again': await quickSave(); dlgClose(); render(); quickAdd(); break;
     case 'qa-more': { const it = await quickSave(); openEditor(it, false); render(); break; }
+    case 'item-in-room': { const n = blankItem(); n.room = a.dataset.room; openEditor(n, true); break; }
+    case 'box-new': openBox({ id:uid(), name:'', room:a.dataset.room || '', spot:'', notes:'' }, true); break;
+    case 'box-save': { const b = await commitBox(); if (b) { dlgClose(); editingBox = null; toast('Box saved'); render(); } break; }
+    case 'box-additem': { const b = await commitBox(); if (b) { const n = blankItem(); n.room = b.room; n.box = b.id; openEditor(n, true); } break; }
+    case 'box-label': { const b = await commitBox(); if (b) { dlgClose(); printLabels([b]); } break; }
+    case 'box-delete': if (editingBox && confirm('Delete this box? The items in it are kept (their box is cleared).')) { await deleteBox(editingBox); dlgClose(); render(); } break;
+    case 'labels-all': printLabels(boxes().slice().sort((x, y) => boxLabel(x).localeCompare(boxLabel(y)))); break;
+    case 'scan-box': openScanner('box'); break;
+    case 'video-record': recordVideo(a.dataset.room); break;
+    case 'video-delete': if (confirm('Delete this video from every device?')) { await deleteFile(a.dataset.id); await dlg2Close(); render(); } break;
     case 'backup': makeBackup(); break;
     case 'restore': $('#pickRestore').value = ''; $('#pickRestore').click(); break;
     case 'tome-import': $('#pickTome').value = ''; $('#pickTome').click(); break;
     case 'csv-export': exportCSV(); break;
     case 'csv-import': $('#pickCSV').value = ''; $('#pickCSV').click(); break;
+    case 'sync-now':
+      if (sync.state === 'needs-permission') folderReconnect();
+      else if (sync.state === 'needs-signin') graphSignIn(false);
+      else if (backend()) syncNow(); else setTab('setup');
+      break;
+    case 'sync-off': if (confirm('Stop syncing on this device? Nothing is deleted here or in OneDrive.')) syncOff(); break;
     case 'folder-connect': folderConnect(); break;
     case 'folder-reconnect': folderReconnect(); break;
-    case 'folder-disconnect': if (confirm('Stop saving to the data folder? Nothing is deleted.')) folderDisconnect(); break;
-    case 'folder-load': if (confirm('Replace this computer\'s inventory with the copy in the data folder?')) folderLoad(); break;
-    case 'folder-ignore': folder.state = 'ok'; touch(); render(); break;
+    case 'g-use': if (!gCfg().clientId) { toast('Enter the sign-in ID first'); break; } graphUse(); break;
+    case 'g-signin': graphSignIn(false); break;
+    case 'g-signout': graphSignOut(); sync.state = 'needs-signin'; render(); break;
+    case 'cov-add': await saveCoverage(C => C.subs.push({ cat:'', limit:'', note:'' })); render(); break;
+    case 'cov-rm': await saveCoverage(C => C.subs.splice(+a.dataset.i, 1)); render(); break;
     case 'rep-insurance': toast('Building report…'); reportInsurance(); break;
     case 'rep-estate': reportEstate(); break;
     case 'rep-print': window.print(); break;
@@ -981,33 +1495,56 @@ document.addEventListener('input', ev => {
   const t = ev.target;
   if (t.id === 'fq') { F.q = t.value; clearTimeout(F._t); F._t = setTimeout(() => { const pos = t.selectionStart; render().then(() => { const n = $('#fq'); n.focus(); n.setSelectionRange(pos, pos); }); }, 250); }
 });
+document.addEventListener('keydown', ev => {
+  if (ev.key === 'Enter' && ev.target.id === 'scanManual') { ev.preventDefault(); const v = ev.target.value.trim(); if (v) onScan(v); }
+  if (ev.key === 'Enter' && ev.target.dataset && ev.target.dataset.k === 'barcode') { ev.preventDefault(); if (ev.target.value) lookupBarcode(ev.target.value); }
+});
 document.addEventListener('change', async ev => {
   const t = ev.target;
   if (t.id === 'froom') { F.room = t.value; render(); }
   else if (t.id === 'fcat') { F.cat = t.value; render(); }
   else if (t.id === 'fshow') { F.show = t.value; render(); }
+  else if (t.id === 'scanPick' && t.value) { const b = boxById(t.value); await dlg2Close(); if (b) openBox(b, false); }
   else if (t.dataset.set) saveSetField(t);
+  else if (t.dataset.g) { gSaveCfg({ [t.dataset.g]: t.value.trim() }); toast('Saved on this device'); }
+  else if (t.dataset.cov) await saveCoverage(C => { C.contents = t.value; });
+  else if (t.dataset.sub) await saveCoverage(C => { C.subs[+t.dataset.sub][t.dataset.f] = t.value.trim(); });
+  else if (t.id === 'fullCopies') { S.fullCopies = t.checked; await dbPut('settings', { k:'fullCopies', v:t.checked }); scheduleSync(true); }
   else if (t.dataset.list) { const arr = t.value.split('\n').map(s => s.trim()).filter(Boolean); await setSetting(t.dataset.list, [...new Set(arr)]); toast('Saved'); }
   else if (t.id === 'pickPhoto' && t.files.length) { if (quickPending && !$('#dlg').open) { quickPending = false; quickGotPhoto([...t.files]); } else addPhotos([...t.files]); }
   else if (t.id === 'pickPhotoMulti' && t.files.length) addPhotos([...t.files]);
   else if (t.id === 'pickDoc' && t.files.length) { for (const f of t.files) editing.docs.push(await storeFile(f, editing.id, 'doc')); renderEdDocs(); }
+  else if (t.id === 'pickVideo' && t.files[0]) gotVideo(t.files[0]);
   else if (t.id === 'pickRestore' && t.files[0]) restoreBackup(t.files[0]);
   else if (t.id === 'pickTome' && t.files[0]) importTome(t.files[0]);
   else if (t.id === 'pickCSV' && t.files[0]) importCSV(t.files[0]);
 });
 $('#dlg').addEventListener('cancel', ev => { ev.preventDefault(); cancelEditor(); });
+$('#dlg2').addEventListener('cancel', ev => { ev.preventDefault(); dlg2Close(); });
 $('#fabAdd').onclick = () => openEditor(blankItem(), true);
 $('#fabQuick').onclick = quickAdd;
-window.addEventListener('beforeunload', () => { if (folder.state === 'ok' && folderTimer) folderSaveNow(); });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') scheduleSync(true); });
+setInterval(() => { if (document.visibilityState === 'visible' && !sync.busy) scheduleSync(true); }, 120000);
 
 /* ═══ START ═══ */
 (async function start(){
   $('#verTop').textContent = APP_VERSION;
-  $('#verFoot').textContent = `${APP_NAME} ${APP_VERSION} · ${APP_DATE} · data stays on this device unless you connect a folder or make a backup`;
+  $('#verFoot').textContent = `${APP_NAME} ${APP_VERSION} · ${APP_DATE} · your data stays on your own devices and your own OneDrive`;
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (_) {}
   // Installable on the phone when served from the web; harmless when opened as a file.
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
-  db = await openDB(); await loadAll(); await folderInit(); render();
+  db = await openDB(); await loadAll();
+  const wantBox = new URLSearchParams(location.search).get('box');
+  if (wantBox) history.replaceState(null, '', location.pathname);
+  // OneDrive: a set-up code from the computer, or a reply from Microsoft's sign-in page.
+  if (readSetupLink()) { S.syncKind = 'onedrive'; S.uploaded = []; await dbPut('settings', { k:'syncKind', v:'onedrive' }); await dbPut('settings', { k:'uploaded', v:[] }); tab = 'setup'; toast('Set-up code read. Tap Sign in to connect OneDrive.', 5000); }
+  const g = await graphHandleRedirect();
+  if (g.startsWith('error:')) toast('Microsoft sign-in: ' + g.slice(6), 8000);
+  if (backendKind() === 'onedrive') sync.state = (lsGet(G_TOK) || {}).rt ? 'idle' : 'needs-signin';
+  await folderInit();
+  setTab(tab);
+  if (backend()) await syncNow();
+  if (wantBox) { const b = boxById(wantBox); if (b) openBox(b, false); else toast('That box is not on this device yet. Sync, then scan again.', 5000); }
 })().catch(e => { document.getElementById('view').innerHTML = '<div class="card"><h2>Could not start</h2><p>' + esc(e.message || e) + '</p></div>'; });
 </script>
 </body>
