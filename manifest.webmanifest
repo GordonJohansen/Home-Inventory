@@ -1,0 +1,17 @@
+{
+  "name": "Home Inventory",
+  "short_name": "Inventory",
+  "description": "Photos, values and receipts for everything in the house, for insurance and the family.",
+  "id": "./",
+  "start_url": "./?source=app",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#29549B",
+  "background_color": "#f8f6f1",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
